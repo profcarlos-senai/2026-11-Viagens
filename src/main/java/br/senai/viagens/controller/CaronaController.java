@@ -6,6 +6,7 @@ import br.senai.viagens.service.CaronaService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 
@@ -19,7 +20,7 @@ public class CaronaController {
     @PostMapping
     public ResponseEntity<CaronaResponse> adicionar(@PathVariable Integer idViagem, @Valid @RequestBody CaronaRequest request) {
         CaronaResponse criada=service.adicionar(idViagem, request);
-        URI location=URI.create("/"+idViagem+"/caronas/"+criada.id());
+        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.id()).toUri();
         return ResponseEntity.created(location).body(criada);
     }
 
