@@ -14,7 +14,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 
 @RestController
-@RequestMapping("/api/unidades")
+@RequestMapping("/unidades")
 public class UnidadeController {
     private final UnidadeService service;
 

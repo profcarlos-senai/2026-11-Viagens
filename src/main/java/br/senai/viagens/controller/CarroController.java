@@ -17,7 +17,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/carros")
+@RequestMapping("/carros")
 public class CarroController {
     private final CarroService service;
     public CarroController(CarroService service) { this.service=service; }

@@ -16,7 +16,7 @@ import java.net.URI;
 import java.time.OffsetDateTime;
 
 @RestController
-@RequestMapping("/api/viagens")
+@RequestMapping("/viagens")
 public class ViagemController {
     private final ViagemService service;
     public ViagemController(ViagemService service) { this.service=service; }

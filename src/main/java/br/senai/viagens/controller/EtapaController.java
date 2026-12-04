@@ -11,7 +11,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/viagens/{idViagem}/etapas")
+@RequestMapping("/viagens/{idViagem}/etapas")
 public class EtapaController {
     private final EtapaService service;
     public EtapaController(EtapaService service) { this.service=service; }

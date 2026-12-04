@@ -10,7 +10,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/viagens/{idViagem}/caronas")
+@RequestMapping("/viagens/{idViagem}/caronas")
 public class CaronaController {
     private final CaronaService service;
 
@@ -19,7 +19,7 @@ public class CaronaController {
     @PostMapping
     public ResponseEntity<CaronaResponse> adicionar(@PathVariable Integer idViagem, @Valid @RequestBody CaronaRequest request) {
         CaronaResponse criada=service.adicionar(idViagem, request);
-        URI location=URI.create("/api/viagens/"+idViagem+"/caronas/"+criada.id());
+        URI location=URI.create("/"+idViagem+"/caronas/"+criada.id());
         return ResponseEntity.created(location).body(criada);
     }
 
