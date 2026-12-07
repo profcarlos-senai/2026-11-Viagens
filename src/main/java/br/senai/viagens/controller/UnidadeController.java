@@ -34,7 +34,9 @@ public class UnidadeController {
     }
 
     @GetMapping("/{id}")
-    public UnidadeResponse buscarPorId(@PathVariable Integer id) { return service.buscarPorId(id); }
+    public UnidadeResponse buscarPorId(@PathVariable Integer id) {
+        return service.buscarPorId(id);
+    }
 
     @PutMapping("/{id}")
     public UnidadeResponse atualizar(@PathVariable Integer id, @Valid @RequestBody UnidadeRequest request) {

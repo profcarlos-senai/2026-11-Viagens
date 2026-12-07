@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teste Unitário de Controllers Spring Boot</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --bg-slide: #1e293b;
+      --bg-card: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-green: #22c55e;
+      --accent-blue: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-purple: #a855f7;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding: 32px 16px;
+    }
+
+    .slide {
+      width: 100%;
+      max-width: 1120px;
+      min-height: 630px;
+      background-color: var(--bg-slide);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    .slide-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .slide-tag {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-green);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 46px;
+      line-height: 1.15;
+      color: var(--text-main);
+    }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+
+    h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: var(--accent-blue);
+    }
+
+    p {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    li {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--text-main);
+      padding-left: 24px;
+      position: relative;
+    }
+
+    li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-green);
+      font-weight: bold;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .badge {
+      background-color: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: var(--accent-green);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+      background-color: var(--bg-card);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .flow-box {
+      flex: 1;
+      text-align: center;
+      padding: 16px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: #1e293b;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .flow-box.active {
+      border: 2px solid var(--accent-green);
+      background-color: rgba(34, 197, 94, 0.12);
+      color: var(--accent-green);
+    }
+
+    .flow-arrow {
+      font-size: 22px;
+      color: var(--text-muted);
+    }
+
+    .code-box {
+      background-color: #090d16;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-green);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-family: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      font-size: 15px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .code-box.blue { border-left-color: var(--accent-blue); }
+    .code-box.amber { border-left-color: var(--accent-amber); }
+    .code-box.purple { border-left-color: var(--accent-purple); }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-color);
+      padding-top: 14px;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body {
+        background: none;
+        padding: 0;
+        gap: 0;
+      }
+      .slide {
+        page-break-after: always;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: CAPA -->
+  <section class="slide" style="justify-content: center;">
+    <div>
+      <div class="slide-tag">Engenharia de Software &bull; Testes Automatizados</div>
+      <h1>Teste Unitário de Controllers Spring Boot</h1>
+      <p style="font-size: 22px; margin-top: 16px; max-width: 780px;">
+        Isolamento da camada web, técnicas de Mocking e estudo de caso prático com <strong>MockMvc</strong> na API de Agendamento de Viagens.
+      </p>
+      <div class="badges">
+        <span class="badge">Java 25+</span>
+        <span class="badge">Spring Boot 4.x</span>
+        <span class="badge">JUnit 5</span>
+        <span class="badge">Mockito (@MockitoBean)</span>
+        <span class="badge">MockMvc</span>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>API CRUD de Agendamento de Viagens</span>
+      <span>Slide 01 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PAPEL DO CONTROLLER -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Arquitetura em Camadas</div>
+        <h2>O Papel do Controller na Arquitetura</h2>
+      </div>
+      <ul>
+        <li><strong>Responsabilidade única:</strong> Receber requisições HTTP, validar o formato de entrada (Bean Validation), delegar ao <code>Service</code> e devolver DTOs com o status HTTP adequado.</li>
+        <li><strong>Sem regra de negócio:</strong> Cálculos, verificações de conflito de agenda e persistência pertencem às camadas inferiores.</li>
+        <li><strong>Proteção do domínio:</strong> Entidades JPA nunca são expostas diretamente nas respostas da API.</li>
+      </ul>
+      <div class="flow-diagram">
+        <div class="flow-box">Requisição HTTP<br><small style="color: var(--text-muted);">JSON / Params</small></div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-box active">Controller<br><small>Foco do Teste Web</small></div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-box">Service<br><small style="color: var(--text-muted);">Regras de Negócio</small></div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-box">Repository<br><small style="color: var(--text-muted);">Banco H2 / JPA</small></div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 02 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: @WebMvcTest -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Test Slices</div>
+        <h2>O que é Teste Unitário na Camada Web? (@WebMvcTest)</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Contexto Focado (Test Slice)</h3>
+          <p>Diferente do <code>@SpringBootTest</code>, o <code>@WebMvcTest</code> carrega <strong>apenas</strong> a infraestrutura web: controllers, <code>@RestControllerAdvice</code>, conversores JSON (Jackson) e validações.</p>
+        </div>
+        <div class="card">
+          <h3>O que Validamos</h3>
+          <p>Roteamento de URLs, verbos HTTP, desserialização e serialização JSON, códigos de status (<code>200</code>, <code>201</code>, <code>400</code>, <code>404</code>) e cabeçalhos (<code>Location</code>).</p>
+        </div>
+      </div>
+      <ul style="margin-top: 24px;">
+        <li><strong>Execução ultrarrápida:</strong> Roda em milissegundos por não inicializar banco de dados ou serviços reais.</li>
+        <li><strong>Garantia de contrato:</strong> Detecta imediatamente quebras nos campos JSON (<code>camelCase</code>) ou códigos HTTP.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 03 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: MOCKING -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Isolamento de Dependências</div>
+        <h2>Mocking — O Conceito e Por Que é Necessário</h2>
+      </div>
+      <p style="margin-bottom: 20px;">
+        Se o <code>UnidadeController</code> depende do <code>UnidadeService</code>, como testá-lo sozinho sem carregar o serviço real?
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Isolamento de Falhas</h3>
+          <p>Se o teste falhar, sabemos que o problema está na camada web, e não em uma query SQL ou regra de negócio no Service.</p>
+        </div>
+        <div class="card">
+          <h3>Controle de Cenários</h3>
+          <p>Permite simular facilmente retornos de sucesso ou exceções específicas (ex.: simular erro <code>404</code> ou <code>409</code>).</p>
+        </div>
+        <div class="card">
+          <h3>Velocidade</h3>
+          <p>Elimina dependências externas como acesso a disco, rede ou banco H2 durante a execução da suíte web.</p>
+        </div>
+      </div>
+      <ul style="margin-top: 22px;">
+        <li><strong>Na prática (Spring Boot 3.4+/4.x):</strong> A anotação <code>@MockitoBean</code> cria um dublê (mock) e o injeta automaticamente no contexto do Spring.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 04 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: ANATOMIA DAS FERRAMENTAS -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Configuração da Classe de Teste</div>
+        <h2>Anatomia das Ferramentas em UnidadeControllerTest</h2>
+      </div>
+      <div class="code-box">@WebMvcTest(UnidadeController.class)
+public class UnidadeControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private UnidadeService unidadeService;
+}</div>
+      <ul style="margin-top: 22px;">
+        <li><strong><code>@WebMvcTest(UnidadeController.class)</code>:</strong> Sobe apenas o contexto web necessário para testar esse controller específico.</li>
+        <li><strong><code>MockMvc</code>:</strong> Cliente HTTP simulado que dispara requisições em memória sem subir um servidor Tomcat real na rede.</li>
+        <li><strong><code>@MockitoBean</code>:</strong> Registra o mock do <code>UnidadeService</code> no contexto do Spring para satisfazer o construtor do controller.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 05 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: ESTUDO DE CASO - PADRÃO AAA -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Estudo de Caso &bull; Visão Geral</div>
+        <h2>Padrão AAA: deveRetornarUnidade_quandoBuscarPeloIdUm</h2>
+      </div>
+      <div class="code-box">@Test
+void deveRetornarUnidade_quandoBuscarPeloIdUm() throws Exception {
+    // 1. ARRANGE (Preparação do Mock)
+    given(unidadeService.buscarPorId(1)).willReturn(new UnidadeResponse(1, "Curitiba", "PR"));
+
+    // 2. ACT & 3. ASSERT (Execução HTTP e Validação da Resposta)
+    mockMvc.perform(get("/unidades/1"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(1))
+            .andExpect(jsonPath("$.cidade").value("Curitiba"))
+            .andExpect(jsonPath("$.uf").value("PR"));
+
+    // 4. VERIFY (Auditoria de Comportamento)
+    verify(unidadeService).buscarPorId(1);
+}</div>
+      <p style="margin-top: 16px;">
+        Nomenclatura descritiva seguindo o padrão <code>deveRetornar&lt;Resultado&gt;_quando&lt;Cenario&gt;()</code>.
+      </p>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 06 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: PASSO 1 - ARRANGE -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Estudo Detalhado &bull; Passo 1</div>
+        <h2>Arrange: Preparação e Stubbing do Mock</h2>
+      </div>
+      <div class="code-box blue">given(unidadeService.buscarPorId(1))
+    .willReturn(new UnidadeResponse(1, "Curitiba", "PR"));</div>
+      <ul style="margin-top: 24px;">
+        <li><strong>O que faz:</strong> Configura o comportamento esperado do mock utilizando a sintaxe BDD do Mockito (<code>given</code> / <code>willReturn</code>).</li>
+        <li><strong>Por que é necessário:</strong> Um mock recém-criado não possui lógica real e retornaria <code>null</code> por padrão.</li>
+        <li><strong>Instrução ao dublê:</strong> <em>"Quando o controller invocar <code>buscarPorId</code> passando exatamente o argumento <code>1</code>, finja que encontrou no banco e devolva este DTO."</em></li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 07 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: PASSO 2 - ACT -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Estudo Detalhado &bull; Passo 2</div>
+        <h2>Act: Execução da Requisição Simulada</h2>
+      </div>
+      <div class="code-box amber">mockMvc.perform(get("/unidades/1"))</div>
+      <ul style="margin-top: 24px;">
+        <li><strong>O que faz:</strong> Simula uma chamada HTTP <code>GET</code> vinda do mundo exterior para o endpoint <code>/unidades/1</code>.</li>
+        <li><strong>Por que é necessário:</strong> Exercita o mapeamento <code>@GetMapping("/{id}")</code> do <code>UnidadeController</code> e a conversão automática do <code>@PathVariable Integer id</code>.</li>
+        <li><strong>Sem sobrecarga de rede:</strong> Todo o ciclo de requisição e resposta do Spring DispatcherServlet ocorre em memória.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 08 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: PASSO 3 - ASSERT -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Estudo Detalhado &bull; Passo 3</div>
+        <h2>Assert: Verificação do Status HTTP e Corpo JSON</h2>
+      </div>
+      <div class="code-box">.andExpect(status().isOk())
+.andExpect(jsonPath("$.id").value(1))
+.andExpect(jsonPath("$.cidade").value("Curitiba"))
+.andExpect(jsonPath("$.uf").value("PR"));</div>
+      <ul style="margin-top: 22px;">
+        <li><strong><code>status().isOk()</code>:</strong> Valida que a resposta HTTP possui exatamente o código <code>200 OK</code>.</li>
+        <li><strong><code>jsonPath(...)</code>:</strong> Navega na árvore JSON serializada pelo Jackson (<code>$</code> representa a raiz do objeto) e verifica cada propriedade.</li>
+        <li><strong>Garantia de contrato:</strong> Assegura que os nomes dos campos e tipos retornados seguem a especificação da API.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 09 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: PASSO 4 - VERIFY -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Estudo Detalhado &bull; Passo 4</div>
+        <h2>Verify: Auditoria de Comportamento e Interação</h2>
+      </div>
+      <div class="code-box purple">verify(unidadeService).buscarPorId(1);</div>
+      <ul style="margin-top: 24px;">
+        <li><strong>O que faz:</strong> Audita o mock após o término da requisição para confirmar que o método <code>buscarPorId(1)</code> foi efetivamente chamado.</li>
+        <li><strong>Estado vs. Comportamento:</strong> Enquanto o <code>andExpect</code> valida o <em>resultado</em> (estado da resposta), o <code>verify</code> valida a <em>interação</em> entre as camadas.</li>
+        <li><strong>Por que é necessário:</strong> Evita falsos positivos caso o controller estivesse retornando um dado fixo (<em>hardcoded</em>) sem delegar ao serviço.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 10 / 11</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: BOAS PRÁTICAS -->
+  <section class="slide">
+    <div>
+      <div class="slide-header">
+        <div class="slide-tag">Encerramento</div>
+        <h2>Próximos Passos e Boas Práticas</h2>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Simulando Falhas (404 / 409)</h3>
+          <p>Use <code>given(...).willThrow(new ResponseStatusException(...))</code> para testar se o <code>@RestControllerAdvice</code> formata corretamente o <code>ProblemDetail</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Validando Bloqueios (400)</h3>
+          <p>Combine <code>@Valid</code> com <code>verify(service, never()).criar(any())</code> para provar que entradas inválidas não chegam ao serviço.</p>
+        </div>
+      </div>
+      <ul style="margin-top: 24px;">
+        <li><strong>Regra de ouro:</strong> Teste o contrato HTTP e o roteamento no Controller; deixe as regras de negócio (como sobreposição de datas) para os testes unitários do Service.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Teste Unitário de Controllers Spring Boot</span>
+      <span>Slide 11 / 11</span>
+    </div>
+  </section>
+
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Aula 02 — Cobertura de testes com JaCoCo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #131c30;
+      --panel-2: #19243a;
+      --text: #f4f7fb;
+      --muted: #a9b7cb;
+      --cyan: #56d8e8;
+      --green: #7be0a3;
+      --amber: #ffd078;
+      --red: #ff8992;
+      --line: #31405a;
+      --shadow: 0 24px 80px #0005;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    body { overflow: hidden; }
+    .deck { height: 100%; position: relative; }
+    .slide {
+      display: none; position: absolute; inset: 0; overflow: auto;
+      padding: clamp(28px, 6vw, 84px) clamp(24px, 8vw, 120px) 100px;
+      background: radial-gradient(ellipse at 88% 10%, #18405a55 0, transparent 34%), linear-gradient(145deg, #0b1020, #10192c 68%, #121c30);
+    }
+    .slide.active { display: flex; flex-direction: column; animation: enter .28s ease-out; }
+    @keyframes enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .16em; font-size: .78rem; font-weight: 750; margin: 0 0 18px; }
+    h1 { font-size: clamp(2.8rem, 7vw, 6.6rem); line-height: .99; max-width: 1050px; margin: 0 0 24px; letter-spacing: -.045em; }
+    h2 { font-size: clamp(2.1rem, 4.4vw, 4.2rem); line-height: 1.03; letter-spacing: -.035em; margin: 0 0 28px; max-width: 1120px; }
+    h3 { font-size: 1.18rem; margin: 0 0 10px; }
+    p, li { color: var(--muted); font-size: clamp(1.02rem, 1.5vw, 1.32rem); line-height: 1.55; }
+    p { max-width: 1000px; margin: 0 0 16px; }
+    strong { color: var(--text); }
+    code, pre { font-family: Consolas, "Cascadia Code", monospace; }
+    code { color: #a7e8f1; }
+    .lead { font-size: clamp(1.2rem, 2.2vw, 1.85rem); max-width: 820px; }
+    .tag { display: inline-flex; gap: 8px; align-items: center; padding: 8px 13px; margin-top: 24px; border: 1px solid #56d8e866; border-radius: 999px; color: var(--cyan); font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; width: min(1100px, 100%); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { background: linear-gradient(145deg, #19243a, #121b2e); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow); }
+    .card p, .card li { font-size: 1.02rem; margin-bottom: 0; }
+    .card .number { font-size: 2rem; color: var(--cyan); font-weight: 800; margin-bottom: 12px; }
+    ul { padding-left: 1.3em; margin: 10px 0 0; }
+    li { margin: 0 0 9px; }
+    .callout { width: min(1050px, 100%); border-left: 4px solid var(--amber); background: #ffd07812; padding: 18px 22px; border-radius: 0 12px 12px 0; margin-top: 20px; }
+    .callout p { margin: 0; }
+    .good { color: var(--green); }
+    .warn { color: var(--amber); }
+    .bad { color: var(--red); }
+    .code-wrap { width: min(1100px, 100%); border: 1px solid #344761; border-radius: 16px; background: #080d17; overflow: auto; box-shadow: var(--shadow); }
+    .code-head { color: var(--muted); background: #131c2c; padding: 11px 16px; font-size: .84rem; border-bottom: 1px solid #344761; }
+    pre { padding: 18px 22px; margin: 0; color: #e2eaf5; font-size: clamp(.76rem, 1.08vw, .98rem); line-height: 1.55; tab-size: 4; white-space: pre; }
+    .command { display: inline-block; background: #080d17; border: 1px solid #344761; border-radius: 10px; padding: 14px 18px; color: var(--green); font: 1.06rem Consolas, monospace; margin: 7px 0 18px; }
+    figure { margin: 0; width: min(1250px, 100%); }
+    figure img { display: block; max-width: 100%; height: auto; max-height: 66vh; object-fit: contain; object-position: left top; background: white; border: 1px solid #52627b; border-radius: 10px; box-shadow: var(--shadow); }
+    figcaption { color: var(--muted); font-size: .9rem; margin-top: 10px; }
+    .split { display: grid; grid-template-columns: 1fr minmax(260px, .72fr); gap: 28px; align-items: start; width: min(1200px, 100%); }
+    .metric { background: #0c1423; padding: 18px; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 12px; }
+    .metric b { display: block; color: var(--cyan); font-size: 1.75rem; margin-bottom: 4px; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: min(1150px, 100%); margin-top: 20px; }
+    .step { border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: #131c30; min-height: 140px; }
+    .step b { display: block; color: var(--cyan); margin-bottom: 10px; }
+    .step span { color: var(--muted); line-height: 1.4; }
+    .prompt { width: min(1100px, 100%); border: 1px solid #36596a; border-radius: 14px; padding: 20px 24px; color: #d9e8f3; background: #10202b; font-size: 1.08rem; line-height: 1.55; }
+    .footer { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px clamp(20px, 4vw, 56px); background: #080d17ed; border-top: 1px solid #28364b; color: var(--muted); font-size: .86rem; backdrop-filter: blur(12px); }
+    .controls { display: flex; align-items: center; gap: 12px; }
+    button { border: 1px solid #455a77; color: var(--text); background: #17243a; border-radius: 9px; padding: 8px 13px; cursor: pointer; font: inherit; }
+    button:hover { background: #243650; border-color: var(--cyan); }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+    .progress { position: fixed; z-index: 5; height: 3px; bottom: 0; left: 0; background: var(--cyan); transition: width .25s ease; }
+    .count { min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; }
+    .small { font-size: .93rem; }
+    .center { justify-content: center; }
+    .accent { color: var(--cyan); }
+    @media (max-width: 800px) {
+      .grid, .grid.three, .split { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .slide { padding-bottom: 92px; }
+      figure img { max-height: 54vh; }
+    }
+    @media (max-width: 500px) {
+      .flow { grid-template-columns: 1fr; }
+      .footer { padding: 10px 12px; font-size: .76rem; }
+      .footer .hint { display: none; }
+      button { padding: 8px 10px; }
+    }
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { width: 100%; height: auto; overflow: visible; background: #0b1020; }
+      .slide {
+        display: flex !important; flex-direction: column; position: relative; width: 100%; height: 7.5in; min-height: 7.5in;
+        overflow: hidden; padding: .52in .72in .58in; break-after: page; page-break-after: always;
+        background: #0b1020; animation: none !important; opacity: 1 !important;
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+      }
+      .slide:last-of-type { break-after: auto; page-break-after: auto; }
+      .slide h1 { font-size: 52pt; }
+      .slide h2 { font-size: 34pt; margin-bottom: 18pt; }
+      .slide p, .slide li { font-size: 14pt; }
+      .slide .lead { font-size: 19pt; }
+      .slide .card { padding: 14pt 16pt; }
+      .slide .grid, .slide .flow, .slide .split { gap: 12pt; }
+      .slide figure img { max-height: 4.35in; }
+      .slide pre { font-size: 10pt; line-height: 1.4; padding: 12pt 16pt; }
+      .footer, .progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-live="polite">
+    <section class="slide active center" data-title="Abertura">
+      <p class="eyebrow">Aula 02 · Testes automatizados</p>
+      <h1>Cobertura de testes<br><span class="accent">com JaCoCo</span></h1>
+      <p class="lead">Do relatório de cobertura a testes web para todos os controllers.</p>
+      <div class="tag">Java · Spring Boot · Maven · MockMvc</div>
+    </section>
+
+    <section class="slide" data-title="Objetivos">
+      <p class="eyebrow">Onde queremos chegar</p>
+      <h2>Ao final da aula</h2>
+      <div class="grid">
+        <article class="card"><div class="number">01</div><h3>Ler o relatório</h3><p>Encontrar cobertura por pacote, classe, método e linha.</p></article>
+        <article class="card"><div class="number">02</div><h3>Instrumentar o build</h3><p>Configurar o JaCoCo como plugin Maven e gerar o HTML.</p></article>
+        <article class="card"><div class="number">03</div><h3>Fechar lacunas</h3><p>Usar o relatório para orientar testes dos outros controllers.</p></article>
+        <article class="card"><div class="number">04</div><h3>Manter o foco</h3><p>Chegar a 100% nos controllers, com os serviços mockados.</p></article>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Retomada">
+      <p class="eyebrow">Conexão com a aula anterior</p>
+      <h2>O que o teste de controller verifica?</h2>
+      <div class="grid three">
+        <article class="card"><h3><code>@WebMvcTest</code></h3><p>Carrega o recorte web necessário para testar um controller.</p></article>
+        <article class="card"><h3><code>MockMvc</code></h3><p>Simula requisições HTTP em memória e observa a resposta.</p></article>
+        <article class="card"><h3><code>@MockitoBean</code></h3><p>Substitui o serviço por um mock, mantendo o teste isolado.</p></article>
+      </div>
+      <div class="callout"><p><strong>Contrato da camada web:</strong> rota, verbo, validação de entrada, status HTTP, cabeçalhos, JSON e delegação ao serviço.</p></div>
+    </section>
+
+    <section class="slide" data-title="O que é cobertura">
+      <p class="eyebrow">Uma métrica para orientar investigação</p>
+      <h2>O que a cobertura nos diz?</h2>
+      <div class="split">
+        <div>
+          <p>O JaCoCo registra quais <strong>instruções e linhas</strong> foram executadas quando a suíte de testes rodou.</p>
+          <p>Uma linha descoberta no relatório aponta um lugar para investigar: qual requisição ou cenário poderia passar por ela?</p>
+        </div>
+        <div>
+          <div class="metric"><b>100% ≠ perfeição</b><span class="small">Cobertura não prova que as verificações do teste estão corretas.</span></div>
+          <div class="metric"><b>Asserções importam</b><span class="small">Confira status, corpo, cabeçalhos e interação esperada.</span></div>
+        </div>
+      </div>
+      <div class="callout"><p>Meta de hoje: <strong>100% de linhas e instruções nas classes controller</strong>. O percentual geral do projeto pode ficar menor.</p></div>
+    </section>
+
+    <section class="slide" data-title="JaCoCo no Maven">
+      <p class="eyebrow">Configuração do projeto</p>
+      <h2>O JaCoCo é um plugin do build</h2>
+      <div class="grid three">
+        <article class="card"><h3><code>prepare-agent</code></h3><p>Prepara a coleta para registrar a execução do código durante os testes.</p></article>
+        <article class="card"><h3>Testes</h3><p>Os testes executam e o JaCoCo grava os dados de cobertura.</p></article>
+        <article class="card"><h3><code>report</code></h3><p>Gera o relatório HTML na fase Maven <code>verify</code>.</p></article>
+      </div>
+      <div class="callout"><p>O plugin fica dentro de <code>&lt;build&gt;&lt;plugins&gt;</code>, não em <code>&lt;dependencies&gt;</code>. As dependências fornecem bibliotecas ao código; plugins acrescentam tarefas ao build.</p></div>
+    </section>
+
+    <section class="slide" data-title="Snippet do pom.xml">
+      <p class="eyebrow">Trecho para incluir no pom.xml</p>
+      <h2>Configuração do JaCoCo</h2>
+      <div class="code-wrap">
+        <div class="code-head">pom.xml · dentro de &lt;build&gt; → &lt;plugins&gt;</div>
+        <pre><code>&lt;plugin&gt;
+    &lt;groupId&gt;org.jacoco&lt;/groupId&gt;
+    &lt;artifactId&gt;jacoco-maven-plugin&lt;/artifactId&gt;
+    &lt;version&gt;0.8.16&lt;/version&gt;
+    &lt;executions&gt;
+        &lt;execution&gt;
+            &lt;goals&gt;
+                &lt;goal&gt;prepare-agent&lt;/goal&gt;
+            &lt;/goals&gt;
+        &lt;/execution&gt;
+        &lt;execution&gt;
+            &lt;id&gt;relatorio-de-cobertura&lt;/id&gt;
+            &lt;phase&gt;verify&lt;/phase&gt;
+            &lt;goals&gt;
+                &lt;goal&gt;report&lt;/goal&gt;
+            &lt;/goals&gt;
+        &lt;/execution&gt;
+    &lt;/executions&gt;
+&lt;/plugin&gt;</code></pre>
+      </div>
+      <p class="small" style="margin-top:14px">O primeiro <code>execution</code> ativa a coleta; o segundo gera o relatório durante <code>verify</code>.</p>
+    </section>
+
+    <section class="slide" data-title="Gerar relatório">
+      <p class="eyebrow">Executar a partir da raiz do projeto</p>
+      <h2>Gerar e abrir o relatório</h2>
+      <div class="grid">
+        <article class="card"><h3>1 · Executar o build</h3><div class="command">.\mvnw.cmd clean verify</div><p>Compila, executa os testes e cria o relatório JaCoCo.</p></article>
+        <article class="card"><h3>2 · Abrir o HTML</h3><div class="command">Start-Process .\target\site\jacoco\index.html</div><p>O relatório fica em <code>target/site/jacoco/index.html</code>.</p></article>
+      </div>
+      <div class="callout"><p>Após qualquer mudança nos testes, rode o build novamente. O navegador pode manter aberta uma versão antiga do relatório.</p></div>
+    </section>
+
+    <section class="slide" data-title="Relatório inicial">
+      <p class="eyebrow">Estado atual · pacote de controllers</p>
+      <h2>UnidadeController já chegou a 100%</h2>
+      <figure>
+        <img src="imagens/jacoco-controllers.png" alt="Captura do relatório JaCoCo mostrando a lista dos controllers, com UnidadeController em 100% e os demais em 0%">
+        <figcaption>Captura do relatório JaCoCo gerado no projeto: UnidadeController está em 100%; os outros cinco controllers ainda não têm cobertura neste relatório.</figcaption>
+      </figure>
+      <p class="small" style="margin-top:12px">O total do pacote está em 16% de instruções porque os outros controllers estão descobertos. Vamos trabalhar por classe.</p>
+    </section>
+
+    <section class="slide" data-title="Detalhe de UnidadeController">
+      <p class="eyebrow">Abrindo uma classe no relatório</p>
+      <h2>O que compõe os 100%?</h2>
+      <div class="split">
+        <figure>
+          <img src="imagens/jacoco-unidade-controller.png" alt="Captura do relatório JaCoCo com 100% em cada método e na cobertura total de UnidadeController">
+          <figcaption>Todos os métodos e as nove linhas executáveis de UnidadeController aparecem cobertos.</figcaption>
+        </figure>
+        <div>
+          <p>Os testes atuais percorrem os endpoints de criação, listagem, busca, atualização e exclusão, além de cenários de validação e conflito.</p>
+          <p>Use esta classe e <code>UnidadeControllerTest</code> como referência de organização e estilo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Controllers da atividade">
+      <p class="eyebrow">Trabalho guiado</p>
+      <h2>Controllers que vamos cobrir</h2>
+      <div class="grid three">
+        <article class="card"><h3>Carro</h3><p>CRUD, filtros, paginação e disponibilidade por período.</p></article>
+        <article class="card"><h3>Funcionário</h3><p>CRUD, filtros de unidade/nome e paginação.</p></article>
+        <article class="card"><h3>Etapa</h3><p>Operações de etapa aninhadas em uma viagem.</p></article>
+        <article class="card"><h3>Carona</h3><p>Inclusão, listagem e remoção em uma viagem.</p></article>
+        <article class="card"><h3>Viagem</h3><p>CRUD, filtros, paginação e consulta completa.</p></article>
+        <article class="card"><h3>Unidade</h3><p>Classe exemplo: já está com 100% no relatório atual.</p></article>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Ciclo com IA">
+      <p class="eyebrow">IA como assistente de implementação</p>
+      <h2>Relatório → pergunta → teste → nova medição</h2>
+      <div class="flow">
+        <div class="step"><b>1 · Inspecionar</b><span>Leia endpoints, parâmetros, validações e linhas descobertas.</span></div>
+        <div class="step"><b>2 · Planejar</b><span>Liste cenários e resultados HTTP que precisam ser verificados.</span></div>
+        <div class="step"><b>3 · Implementar</b><span>Peça à IA testes com MockMvc e serviço mockado; revise cada cenário.</span></div>
+        <div class="step"><b>4 · Medir</b><span>Rode <code>clean verify</code> e investigue o novo relatório.</span></div>
+      </div>
+      <div class="prompt" style="margin-top:22px">“Analise este controller e use UnidadeControllerTest como referência. Proponha testes com @WebMvcTest, MockMvc e @MockitoBean para os endpoints e respostas HTTP relevantes. Mantenha o serviço mockado; não teste regras de negócio. Compare com as linhas descobertas no JaCoCo e explique cada cenário.”</div>
+    </section>
+
+    <section class="slide" data-title="Como revisar os testes">
+      <p class="eyebrow">Qualidade antes de perseguir o percentual</p>
+      <h2>O teste precisa conferir o contrato</h2>
+      <div class="grid">
+        <article class="card"><h3>Na requisição</h3><ul><li>Use o verbo e a rota corretos.</li><li>Envie parâmetros e JSON válidos ou inválidos de propósito.</li><li>Não inicialize serviço ou banco real.</li></ul></article>
+        <article class="card"><h3>Na resposta</h3><ul><li>Verifique status e cabeçalho quando aplicável.</li><li>Confira campos relevantes do JSON.</li><li>Verifique se o controller delegou ao método esperado.</li></ul></article>
+      </div>
+      <div class="callout"><p><strong>Cobrir uma linha não basta:</strong> uma asserção deve falhar quando a resposta ou a delegação estiver errada.</p></div>
+    </section>
+
+    <section class="slide" data-title="Fora do escopo">
+      <p class="eyebrow">Limite desta aula</p>
+      <h2>O serviço continua sendo um mock</h2>
+      <div class="grid">
+        <article class="card"><h3 class="good">Hoje: controllers</h3><p>Roteamento, validação web, serialização, status HTTP, cabeçalhos e colaboração com o serviço.</p></article>
+        <article class="card"><h3 class="warn">Outra aula: serviços</h3><p>Regras de negócio, decisões, conflitos, transformações e comportamento da camada de serviço.</p></article>
+      </div>
+      <p style="margin-top:22px">Não é necessário que o percentual global do sistema chegue a 100% nesta aula. O alvo é o conjunto de classes <code>*Controller</code>.</p>
+    </section>
+
+    <section class="slide center" data-title="Conclusão">
+      <p class="eyebrow">Critério de conclusão</p>
+      <h2>Todos os controllers em <span class="good">100%</span></h2>
+      <p class="lead">Linhas e instruções cobertas, respostas verificadas e serviços mockados.</p>
+      <div class="callout"><p>Feche a aula comparando o relatório final com o inicial. Na próxima aula, levamos os testes para dentro dos serviços e cobrimos as regras de negócio.</p></div>
+    </section>
+  </main>
+
+  <div class="footer">
+    <span id="slide-title">Aula 02 · Cobertura de testes com JaCoCo</span>
+    <span class="hint">Use ← → ou espaço para navegar</span>
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Slide anterior">←</button>
+      <span class="count" id="count">1 / 14</span>
+      <button id="next" type="button" aria-label="Próximo slide">→</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const count = document.getElementById('count');
+      const title = document.getElementById('slide-title');
+      const progress = document.getElementById('progress');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      let current = Math.max(0, Math.min(slides.length - 1, Number(location.hash.slice(1)) - 1 || 0));
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+        count.textContent = `${current + 1} / ${slides.length}`;
+        title.textContent = slides[current].dataset.title || 'Aula 02';
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        prev.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        history.replaceState(null, '', `#${current + 1}`);
+        slides[current].scrollTop = 0;
+      }
+      prev.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      document.addEventListener('keydown', event => {
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+      });
+      show(current);
+    })();
+  </script>
+</body>
+</html>

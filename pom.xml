@@ -2,6 +2,8 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+    <!-- Parent do Spring Boot: fornece versões compatíveis e configurações padrão
+         para dependências e plugins do ecossistema Spring. -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
@@ -27,46 +29,60 @@
         <url/>
     </scm>
     <properties>
+        <!-- Versão da linguagem Java usada para compilar a aplicação. -->
         <java.version>25</java.version>
     </properties>
+
+    <!-- Bibliotecas usadas pela aplicação e pelos testes. -->
     <dependencies>
+        <!-- Habilita a integração do console web do H2 com o Spring Boot. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-h2console</artifactId>
         </dependency>
 
+        <!-- Banco H2 em memória/execução; runtime significa que não é necessário
+             para compilar o código-fonte. -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- Persistência: integra Spring Data JPA e Hibernate para mapear entidades
+             Java para tabelas e consultar o banco de dados. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
+        <!-- Camada web MVC: permite criar endpoints HTTP com controladores. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
+        <!-- Validação: oferece validações declarativas, como @NotNull e @Size. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
+        <!-- Gera documentação interativa da API, incluindo a interface Swagger UI. -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.1</version>
         </dependency>
+        <!-- Lombok reduz código repetitivo. É opcional para quem consome o projeto. -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- Suporte de testes para JPA, como testes de repositório e configuração de banco. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Suporte de testes para a camada web, incluindo testes de controladores. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
@@ -76,10 +92,13 @@
 
     <build>
         <plugins>
+            <!-- Empacota e executa a aplicação Spring Boot, além de criar o JAR executável. -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!-- Compila o código Java e executa o processador de anotações do Lombok
+                 tanto no código principal quanto no código de teste. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -113,6 +132,29 @@
                                 </path>
                             </annotationProcessorPaths>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Mede quais partes do código foram executadas pelos testes.
+                 prepare-agent ativa a coleta durante os testes; report gera o relatório
+                 HTML em target/site/jacoco após a fase verify. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>relatorio-de-cobertura</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>

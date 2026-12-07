@@ -203,42 +203,42 @@ Caronas não são atualizadas: para trocar o funcionário, remove-se e adiciona-
 
 | Recurso | Método | Caminho | Sucesso |
 |---|---|---|---|
-| Unidades | POST | `/api/unidades` | 201 + `Location` |
-| | GET | `/api/unidades` | 200 |
-| | GET | `/api/unidades/{id}` | 200 |
-| | PUT | `/api/unidades/{id}` | 200 |
-| | DELETE | `/api/unidades/{id}` | 204 |
-| Funcionários | POST | `/api/funcionarios` | 201 + `Location` |
-| | GET | `/api/funcionarios` | 200 |
-| | GET | `/api/funcionarios/{id}` | 200 |
-| | PUT | `/api/funcionarios/{id}` | 200 |
-| | DELETE | `/api/funcionarios/{id}` | 204 |
-| Carros | POST | `/api/carros` | 201 + `Location` |
-| | GET | `/api/carros` | 200 |
-| | GET | `/api/carros/disponiveis?inicio=&fim=` | 200 |
-| | GET | `/api/carros/{id}` | 200 |
-| | PUT | `/api/carros/{id}` | 200 |
-| | DELETE | `/api/carros/{id}` | 204 |
-| Viagens | POST | `/api/viagens` | 201 + `Location` |
-| | GET | `/api/viagens` | 200 |
-| | GET | `/api/viagens/{id}` | 200 |
-| | GET | `/api/viagens/{id}/completa` | 200 |
-| | PUT | `/api/viagens/{id}` | 200 |
-| | DELETE | `/api/viagens/{id}` | 204 |
-| Caronas | POST | `/api/viagens/{idViagem}/caronas` | 201 |
-| | GET | `/api/viagens/{idViagem}/caronas` | 200 |
-| | DELETE | `/api/viagens/{idViagem}/caronas/{idCarona}` | 204 |
-| Etapas | POST | `/api/viagens/{idViagem}/etapas` | 201 + `Location` |
-| | GET | `/api/viagens/{idViagem}/etapas` | 200 |
-| | GET | `/api/viagens/{idViagem}/etapas/{id}` | 200 |
-| | PUT | `/api/viagens/{idViagem}/etapas/{id}` | 200 |
-| | DELETE | `/api/viagens/{idViagem}/etapas/{id}` | 204 |
+| Unidades | POST | `/api/v1/unidades` | 201 + `Location` |
+| | GET | `/api/v1/unidades` | 200 |
+| | GET | `/api/v1/unidades/{id}` | 200 |
+| | PUT | `/api/v1/unidades/{id}` | 200 |
+| | DELETE | `/api/v1/unidades/{id}` | 204 |
+| Funcionários | POST | `/api/v1/funcionarios` | 201 + `Location` |
+| | GET | `/api/v1/funcionarios` | 200 |
+| | GET | `/api/v1/funcionarios/{id}` | 200 |
+| | PUT | `/api/v1/funcionarios/{id}` | 200 |
+| | DELETE | `/api/v1/funcionarios/{id}` | 204 |
+| Carros | POST | `/api/v1/carros` | 201 + `Location` |
+| | GET | `/api/v1/carros` | 200 |
+| | GET | `/api/v1/carros/disponiveis?inicio=&fim=` | 200 |
+| | GET | `/api/v1/carros/{id}` | 200 |
+| | PUT | `/api/v1/carros/{id}` | 200 |
+| | DELETE | `/api/v1/carros/{id}` | 204 |
+| Viagens | POST | `/api/v1/viagens` | 201 + `Location` |
+| | GET | `/api/v1/viagens` | 200 |
+| | GET | `/api/v1/viagens/{id}` | 200 |
+| | GET | `/api/v1/viagens/{id}/completa` | 200 |
+| | PUT | `/api/v1/viagens/{id}` | 200 |
+| | DELETE | `/api/v1/viagens/{id}` | 204 |
+| Caronas | POST | `/api/v1/viagens/{idViagem}/caronas` | 201 |
+| | GET | `/api/v1/viagens/{idViagem}/caronas` | 200 |
+| | DELETE | `/api/v1/viagens/{idViagem}/caronas/{idCarona}` | 204 |
+| Etapas | POST | `/api/v1/viagens/{idViagem}/etapas` | 201 + `Location` |
+| | GET | `/api/v1/viagens/{idViagem}/etapas` | 200 |
+| | GET | `/api/v1/viagens/{idViagem}/etapas/{id}` | 200 |
+| | PUT | `/api/v1/viagens/{idViagem}/etapas/{id}` | 200 |
+| | DELETE | `/api/v1/viagens/{idViagem}/etapas/{id}` | 204 |
 
 `PUT` substitui o recurso inteiro (todos os campos do corpo são obrigatórios, exceto os opcionais do modelo).
 
 ### 5.2 Exemplos de corpo
 
-**Criar viagem** — `POST /api/viagens`
+**Criar viagem** — `POST /api/v1/viagens`
 
 ```json
 {
@@ -253,7 +253,7 @@ Caronas não são atualizadas: para trocar o funcionário, remove-se e adiciona-
 }
 ```
 
-**Viagem completa** — `GET /api/viagens/{id}/completa`
+**Viagem completa** — `GET /api/v1/viagens/{id}/completa`
 
 ```json
 {
@@ -304,7 +304,7 @@ Usar `ProblemDetail` (RFC 7807, nativo no Spring 6) com um campo extra `codigo` 
   "title": "Conflito de agenda",
   "status": 409,
   "detail": "O carro 2 já está reservado entre 2026-01-12T08:30-03:00 e 2026-01-14T19:00-03:00.",
-  "instance": "/api/viagens",
+  "instance": "/api/v1/viagens",
   "codigo": "RN-VI-03"
 }
 ```
@@ -439,29 +439,29 @@ Cada cenário abaixo deve virar pelo menos um teste automatizado.
 
 | # | Dado | Quando | Então |
 |---|---|---|---|
-| CA-01 | Unidade Curitiba/PR existente | `POST /api/unidades` com `curitiba`/`pr` | 409, código RN-UN-03 |
-| CA-02 | Nenhum funcionário com o CPF | `POST /api/funcionarios` com CPF `123` | 400, erro no campo `cpf` |
-| CA-03 | Funcionário com CPF `30802300278` existente | `POST /api/funcionarios` com o mesmo CPF | 409, código RN-FU-03 |
-| CA-04 | Carro sem combustível válido | `POST /api/carros` com `combustivel: "agua"` | 400 |
-| CA-05 | Viagem 1 do carro 2 de 12/01 08:30 a 14/01 19:00 | `POST /api/viagens` com o carro 2 de 13/01 a 15/01 | 409, código RN-VI-03 |
-| CA-06 | Mesma viagem 1, motorista 1 | `POST /api/viagens` com motorista 1 e carro diferente, em período sobreposto | 409, código RN-VI-04 |
+| CA-01 | Unidade Curitiba/PR existente | `POST /api/v1/unidades` com `curitiba`/`pr` | 409, código RN-UN-03 |
+| CA-02 | Nenhum funcionário com o CPF | `POST /api/v1/funcionarios` com CPF `123` | 400, erro no campo `cpf` |
+| CA-03 | Funcionário com CPF `30802300278` existente | `POST /api/v1/funcionarios` com o mesmo CPF | 409, código RN-FU-03 |
+| CA-04 | Carro sem combustível válido | `POST /api/v1/carros` com `combustivel: "agua"` | 400 |
+| CA-05 | Viagem 1 do carro 2 de 12/01 08:30 a 14/01 19:00 | `POST /api/v1/viagens` com o carro 2 de 13/01 a 15/01 | 409, código RN-VI-03 |
+| CA-06 | Mesma viagem 1, motorista 1 | `POST /api/v1/viagens` com motorista 1 e carro diferente, em período sobreposto | 409, código RN-VI-04 |
 | CA-07 | Viagem que termina às 18:00 | Nova viagem do mesmo carro começando às 18:00 | 409 (intervalos fechados) |
-| CA-08 | — | `POST /api/viagens` com `dataRetorno` anterior a `dataInicio` | 422, código RN-VI-01 |
-| CA-09 | Viagem 3 com etapas | `PUT /api/viagens/3` encurtando o período e deixando etapa de fora | 422, código RN-VI-06 |
-| CA-10 | Viagem 1 | `POST /api/viagens/1/etapas` com chegada antes do início da viagem | 422, código RN-ET-02 |
+| CA-08 | — | `POST /api/v1/viagens` com `dataRetorno` anterior a `dataInicio` | 422, código RN-VI-01 |
+| CA-09 | Viagem 3 com etapas | `PUT /api/v1/viagens/3` encurtando o período e deixando etapa de fora | 422, código RN-VI-06 |
+| CA-10 | Viagem 1 | `POST /api/v1/viagens/1/etapas` com chegada antes do início da viagem | 422, código RN-ET-02 |
 | CA-11 | Etapa 12:30–13:30 na viagem 13 | Nova etapa 13:00–14:00 na mesma viagem | 409, código RN-ET-03 |
-| CA-12 | Viagem 1 com motorista 1 | `POST /api/viagens/1/caronas` com `idFuncionario: 1` | 422, código RN-CR-03 |
+| CA-12 | Viagem 1 com motorista 1 | `POST /api/v1/viagens/1/caronas` com `idFuncionario: 1` | 422, código RN-CR-03 |
 | CA-13 | Funcionário 2 já é carona da viagem 1 | Adicionar o funcionário 2 novamente | 409, código RN-CR-02 |
-| CA-14 | Viagem 1 com caronas e etapas | `DELETE /api/viagens/1` | 204; caronas e etapas dela deixam de existir |
-| CA-15 | Funcionário motorista de alguma viagem | `DELETE /api/funcionarios/{id}` | 409, código RN-FU-05 |
-| CA-16 | Unidade com funcionários | `DELETE /api/unidades/{id}` | 409, código RN-UN-04 |
-| CA-17 | Viagem 1 | `GET /api/viagens/1/completa` | 200 com motorista, carro, caronas ordenadas por nome e etapas ordenadas por chegada |
-| CA-18 | Viagem inexistente | `GET /api/viagens/9999/completa` | 404 |
-| CA-19 | Carros com e sem viagem em um período | `GET /api/carros/disponiveis?inicio=&fim=` | Lista apenas carros sem viagem sobreposta |
-| CA-20 | `PUT` de uma viagem sem alterar datas nem carro | `PUT /api/viagens/{id}` | 200; a própria viagem não conta como conflito |
+| CA-14 | Viagem 1 com caronas e etapas | `DELETE /api/v1/viagens/1` | 204; caronas e etapas dela deixam de existir |
+| CA-15 | Funcionário motorista de alguma viagem | `DELETE /api/v1/funcionarios/{id}` | 409, código RN-FU-05 |
+| CA-16 | Unidade com funcionários | `DELETE /api/v1/unidades/{id}` | 409, código RN-UN-04 |
+| CA-17 | Viagem 1 | `GET /api/v1/viagens/1/completa` | 200 com motorista, carro, caronas ordenadas por nome e etapas ordenadas por chegada |
+| CA-18 | Viagem inexistente | `GET /api/v1/viagens/9999/completa` | 404 |
+| CA-19 | Carros com e sem viagem em um período | `GET /api/v1/carros/disponiveis?inicio=&fim=` | Lista apenas carros sem viagem sobreposta |
+| CA-20 | `PUT` de uma viagem sem alterar datas nem carro | `PUT /api/v1/viagens/{id}` | 200; a própria viagem não conta como conflito |
 | CA-21 | Funcionário 2 é carona da viagem 1 (12/01 a 14/01) | Adicioná-lo como carona de outra viagem em 13/01 | 409, código RN-CR-04 |
 | CA-22 | Funcionário 2 é carona da viagem 1 e de outra viagem em período vizinho | `PUT` da viagem vizinha ampliando o período até sobrepor a viagem 1 | 409, código RN-VI-08 |
-| CA-23 | Carro da unidade Pato Branco e motorista de Curitiba, sem conflito de agenda | `POST /api/viagens` | 201 (unidades diferentes são aceitas) |
+| CA-23 | Carro da unidade Pato Branco e motorista de Curitiba, sem conflito de agenda | `POST /api/v1/viagens` | 201 (unidades diferentes são aceitas) |
 
 ---
 
