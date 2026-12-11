@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Teste Unitário de Serviços Spring Boot</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #131c30;
+      --text: #f4f7fb;
+      --muted: #a9b7cb;
+      --cyan: #56d8e8;
+      --green: #7be0a3;
+      --amber: #ffd078;
+      --red: #ff8992;
+      --line: #31405a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    body { overflow: hidden; }
+    .deck { height: 100%; position: relative; }
+    .slide {
+      display: none; position: absolute; inset: 0; overflow: auto;
+      padding: clamp(32px, 5vw, 80px) clamp(24px, 5vw, 96px) 100px;
+      background: radial-gradient(ellipse at 88% 10%, #18405a55 0, transparent 34%), linear-gradient(145deg, #0b1020, #10192c 68%, #121c30);
+    }
+    .slide.active { display: flex; flex-direction: column; animation: enter .28s ease-out; }
+    @keyframes enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .16em; font-size: .78rem; font-weight: 750; margin: 0 0 18px; }
+    h1 { font-size: clamp(2.8rem, 7vw, 6.6rem); line-height: .99; max-width: 1050px; margin: 0 0 24px; letter-spacing: -.045em; }
+    h2 { font-size: clamp(2.1rem, 4.4vw, 4.2rem); line-height: 1.03; letter-spacing: -.035em; margin: 0 0 28px; max-width: 1500px; }
+    h3 { font-size: 1.12rem; margin: 0 0 10px; }
+    p, li { color: var(--muted); font-size: clamp(1.02rem, 1.5vw, 1.28rem); line-height: 1.52; }
+    p { max-width: 1400px; margin: 0 0 15px; }
+    strong { color: var(--text); }
+    code, pre { font-family: Consolas, "Cascadia Code", monospace; }
+    code { color: #a7e8f1; }
+    .lead { font-size: clamp(1.2rem, 2.2vw, 1.85rem); max-width: 1200px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .badge { display: inline-flex; align-items: center; padding: 8px 13px; border: 1px solid #56d8e866; border-radius: 999px; color: var(--cyan); font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; width: min(1600px, 100%); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rule-layout { display: grid; grid-template-columns: minmax(230px, .8fr) minmax(0, 1.5fr); gap: 22px; width: min(1600px, 100%); align-items: stretch; margin-top: 16px; }
+    .rule-steps { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .rule-steps .card { display: flex; flex-direction: column; justify-content: center; }
+    .rule-code { min-height: 360px; display: flex; align-items: center; font-size: clamp(1rem, 1.2vw, 1.15rem); }
+    .arrange-layout { width: min(1600px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; }
+    .arrange-code { width: 100%; margin: 0; }
+    .arrange-note { width: min(1600px, 100%); }
+    .card { background: linear-gradient(145deg, #19243a, #121b2e); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+    .card p, .card li { font-size: clamp(1rem, 1.05vw, 1.2rem); margin: 0; }
+    .card .icon { color: var(--cyan); font-size: 1.55rem; font-weight: 800; margin-bottom: 10px; }
+    ul, ol { padding-left: 1.25em; margin: 9px 0 0; }
+    li { margin: 0 0 8px; }
+    .callout { width: min(1600px, 100%); border-left: 4px solid var(--amber); background: #ffd07812; padding: 17px 21px; border-radius: 0 12px 12px 0; margin-top: 18px; }
+    .callout p { margin: 0; }
+    .good { color: var(--green); }
+    .warn { color: var(--amber); }
+    .accent { color: var(--cyan); }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; width: min(1600px, 100%); margin: 15px 0 20px; }
+    .step { border: 1px solid var(--line); border-radius: 14px; padding: 17px; background: #131c30; min-height: 130px; }
+    .step b { display: block; color: var(--cyan); margin-bottom: 8px; }
+    .step span { color: var(--muted); line-height: 1.4; }
+    .reference-flow {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      width: min(1600px, 100%); margin-top: 28px; padding: 24px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 12px;
+    }
+    .reference-flow-box {
+      flex: 1; text-align: center; padding: 16px 12px; border: 1px solid #334155;
+      border-radius: 10px; background: #1e293b; color: #f8fafc; font-weight: 600; font-size: 16px;
+    }
+    .reference-flow-box.active {
+      border: 2px solid #22c55e; background: rgba(34, 197, 94, .12); color: #22c55e;
+    }
+    .reference-flow-box small { display: block; margin-top: 5px; color: #94a3b8; font-size: .85em; font-weight: 400; line-height: 1.35; }
+    .reference-flow-box.active small { color: inherit; }
+    .reference-flow-arrow { color: #94a3b8; font-size: 22px; }
+    .code {
+      width: min(1600px, 100%); overflow: auto; margin: 8px 0 18px;
+      padding: 20px 22px; border: 1px solid var(--line); border-left: 4px solid var(--green);
+      border-radius: 12px; background: #080d17; color: #e4edf7;
+      font: clamp(.92rem, .95vw, 1.08rem)/1.55 Consolas, "Cascadia Code", monospace; tab-size: 4;
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .code.amber { border-left-color: var(--amber); }
+    .code.cyan { border-left-color: var(--cyan); }
+    .code.purple { border-left-color: #b6a0ff; }
+    .code code { color: inherit; }
+    .footer { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 14px clamp(20px, 4vw, 56px); background: #080d17ed; border-top: 1px solid #28364b; color: var(--muted); font-size: .86rem; backdrop-filter: blur(12px); }
+    .controls { display: flex; align-items: center; gap: 12px; }
+    button { border: 1px solid #455a77; color: var(--text); background: #17243a; border-radius: 9px; padding: 8px 13px; cursor: pointer; font: inherit; }
+    button:hover { background: #243650; border-color: var(--cyan); }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+    .progress { position: fixed; z-index: 5; height: 3px; bottom: 0; left: 0; background: var(--cyan); transition: width .25s ease; }
+    .count { min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; }
+    .small { font-size: .92rem; }
+    .center { justify-content: center; }
+    @media (max-width: 800px) {
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .rule-layout { grid-template-columns: 1fr; }
+      .rule-code { min-height: 0; }
+      .arrange-layout { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .slide { padding-bottom: 92px; }
+    }
+    @media (max-width: 500px) {
+      .flow { grid-template-columns: 1fr; }
+      .footer { padding: 10px 12px; font-size: .76rem; }
+      .footer .hint { display: none; }
+      button { padding: 8px 10px; }
+      .code { font-size: .8rem; }
+    }
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { width: 100%; height: auto; overflow: visible; background: #0b1020; }
+      .slide { display: flex !important; flex-direction: column; position: relative; width: 100%; height: 7.5in; min-height: 7.5in; overflow: hidden; padding: .52in .72in .58in; break-after: page; page-break-after: always; background: #0b1020; animation: none !important; opacity: 1 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .slide:last-of-type { break-after: auto; page-break-after: auto; }
+      .slide h1 { font-size: 52pt; }
+      .slide h2 { font-size: 34pt; margin-bottom: 18pt; }
+      .slide p, .slide li { font-size: 13pt; }
+      .slide .card { padding: 13pt 15pt; }
+      .slide .grid, .slide .flow { gap: 10pt; }
+      .slide .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .slide .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+      .slide .rule-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr) !important; }
+      .slide .rule-code { min-height: 0; font-size: 10pt; }
+      .slide .flow { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      .code { font-size: 10pt; }
+      .footer, .progress { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-live="polite">
+    <section class="slide active center" data-title="Abertura">
+      <p class="eyebrow">Engenharia de Software · Testes Automatizados</p>
+      <h1>Teste Unitário de Serviços Spring Boot</h1>
+      <p class="lead">Isolamento de dependências, regras de negócio e estudo de caso prático com <strong>JUnit 5</strong> e <strong>Mockito</strong> na API de Agendamento de Viagens.</p>
+      <div class="badges">
+        <span class="badge">Java 25+</span>
+        <span class="badge">Spring Boot 4.x</span>
+        <span class="badge">JUnit 5</span>
+        <span class="badge">Mockito</span>
+        <span class="badge">UnidadeServiceTest</span>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Por que testar o serviço?">
+      <p class="eyebrow">Da arquitetura ao objetivo do teste</p>
+      <h2>Onde vivem as regras de negócio?</h2>
+      <div class="reference-flow">
+        <div class="reference-flow-box">Controller<small>Recebe HTTP e delega a operação.</small></div>
+        <div class="reference-flow-arrow">&rarr;</div>
+        <div class="reference-flow-box active">Service<small>Coordena a operação e aplica regras.</small></div>
+        <div class="reference-flow-arrow">&rarr;</div>
+        <div class="reference-flow-box">Repository<small>Consulta e persiste os dados.</small></div>
+        <div class="reference-flow-arrow">&rarr;</div>
+        <div class="reference-flow-box">Banco<small>Armazena o estado da aplicação.</small></div>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="icon">Foco</div><h3>Teste de serviço</h3><p>Executa o serviço real e controla as respostas dos colaboradores, como o repositório.</p></article>
+        <article class="card"><div class="icon">Fora do foco</div><h3>Sem HTTP ou banco real</h3><p>Não é aqui que verificamos rotas, JSON, SQL ou o comportamento do Spring MVC.</p></article>
+      </div>
+      <div class="callout"><p>Se o cenário falhar, queremos investigar a regra e o fluxo do serviço sem depender de uma aplicação inteira iniciada.</p></div>
+    </section>
+
+    <section class="slide" data-title="A regra selecionada">
+      <p class="eyebrow">Estudo de caso · RN-UN-04</p>
+      <h2>Uma unidade com dependências não pode ser excluída</h2>
+      <p class="lead">O documento de requisitos determina <strong>409 Conflict</strong> quando uma unidade possui funcionários ou carros vinculados.</p>
+      <div class="rule-layout">
+        <div class="rule-steps">
+          <article class="card"><div class="icon">1</div><h3>Encontrar</h3><p>O serviço localiza a unidade pelo identificador.</p></article>
+          <article class="card"><div class="icon">2</div><h3>Verificar</h3><p>Conta os funcionários e carros associados.</p></article>
+          <article class="card"><div class="icon">3</div><h3>Decidir</h3><p>Se a contagem for maior que zero, recusa a exclusão.</p></article>
+        </div>
+        <pre class="code rule-code"><code>public void excluir(Integer id) {
+    Unidade unidade = obter(id);
+    if (repository.contarDependencias(id) &gt; 0) {
+        throw conflito("Não é possível excluir unidade que possua funcionários ou carros.");
+    }
+    repository.delete(unidade);
+}</code></pre>
+      </div>
+    </section>
+
+    <section class="slide" data-title="Anatomia do teste">
+      <p class="eyebrow">AAA · Arrange, Act, Assert</p>
+      <h2>Um teste, três partes</h2>
+      <div class="rule-layout">
+        <div class="rule-steps">
+          <article class="card"><div class="icon">A</div><h3>Arrange</h3><p>Cria mock e serviço; define a unidade existente e uma dependência.</p></article>
+          <article class="card"><div class="icon">A</div><h3>Act</h3><p>Invoca <code>service.excluir(1)</code> dentro de uma asserção de exceção.</p></article>
+          <article class="card"><div class="icon">A</div><h3>Assert</h3><p>Confirma conflito, mensagem e que o repositório não excluiu a unidade.</p></article>
+        </div>
+        <pre class="code rule-code"><code>@Test
+void naoDeveExcluirUnidadeComDependencias() {
+    // Arrange
+    ...
+
+    // Act + Assert
+    assertThatThrownBy(() -&gt; service.excluir(1))
+            .isInstanceOf(ResponseStatusException.class)
+            ...
+
+    // Verify
+    verify(repository, never()).delete(unidade);
+}</code></pre>
+      </div>
+      <div class="callout"><p>O nome do teste descreve o comportamento esperado: <strong>não excluir</strong> quando houver dependências.</p></div>
+    </section>
+
+    <section class="slide" data-title="Arrange: preparar">
+      <p class="eyebrow">Passo 1 · Arrange</p>
+      <h2>Preparar o cenário e isolar a dependência</h2>
+      <div class="grid arrange-layout">
+        <ul>
+          <li><strong>Serviço real:</strong> criamos <code>UnidadeService</code> normalmente; o método e sua regra serão executados.</li>
+          <li><strong>Repositório falso:</strong> <code>mock(...)</code> cria um colaborador controlável, sem abrir conexão com o banco.</li>
+          <li><strong>Unidade encontrada:</strong> <code>Optional.of(unidade)</code> permite que o fluxo avance para a regra testada.</li>
+          <li><strong>Dependência presente:</strong> <code>1L</code> representa uma contagem maior que zero, suficiente para acionar o bloqueio.</li>
+        </ul>
+        <pre class="code cyan arrange-code"><code>UnidadeRepository repository = mock(UnidadeRepository.class);
+UnidadeService service =
+        new UnidadeService(repository, new ModelMapper());
+Unidade unidade = new Unidade("Curitiba", "PR");
+
+when(repository.findById(1)).thenReturn(Optional.of(unidade));
+when(repository.contarDependencias(1)).thenReturn(1L);</code></pre>
+      </div>
+      <div class="callout arrange-note"><p>O <code>ModelMapper</code> é necessário no construtor do serviço, embora este caminho de <code>excluir</code> não o utilize.</p></div>
+    </section>
+
+    <section class="slide" data-title="Como pensar no mock">
+      <p class="eyebrow">O mock é um colaborador programável</p>
+      <h2>O que dizem as instruções <code>when</code>?</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Busca pelo identificador 1</h3>
+          <pre class="code"><code>when(repository.findById(1))
+    .thenReturn(Optional.of(unidade));</code></pre>
+          <p>Quando o serviço pedir ao repositório a unidade 1, devolva este objeto de teste.</p>
+        </article>
+        <article class="card">
+          <h3>Contagem de dependências</h3>
+          <pre class="code"><code>when(repository.contarDependencias(1))
+    .thenReturn(1L);</code></pre>
+          <p>Quando o serviço verificar vínculos, devolva 1. Assim, a condição <code>&gt; 0</code> será verdadeira.</p>
+        </article>
+      </div>
+      <div class="callout"><p>Os retornos são deliberados: controlamos o cenário sem criar dados reais nem depender do estado de um banco.</p></div>
+    </section>
+
+    <section class="slide" data-title="Act e Assert: exceção">
+      <p class="eyebrow">Passo 2 e 3 · Act + Assert</p>
+      <h2>Esperar a falha que faz parte do contrato</h2>
+      <pre class="code amber"><code>assertThatThrownBy(() -&gt; service.excluir(1))
+        .isInstanceOf(ResponseStatusException.class)
+        .satisfies(erro -&gt; {
+            ResponseStatusException resposta =
+                    (ResponseStatusException) erro;
+            assertThat(resposta.getStatusCode())
+                    .isEqualTo(HttpStatus.CONFLICT);
+            assertThat(resposta.getReason())
+                    .isEqualTo("Não é possível excluir unidade que possua funcionários ou carros.");
+        });</code></pre>
+      <ul>
+        <li><code>assertThatThrownBy</code> executa a chamada e falha se ela não lançar exceção.</li>
+        <li><code>isInstanceOf</code> exige o tipo de exceção esperado; os asserts seguintes detalham o resultado.</li>
+        <li><code>getStatusCode()</code> confirma o conflito <strong>409</strong>, não um erro genérico.</li>
+        <li><code>getReason()</code> confirma a mensagem associada à regra de exclusão.</li>
+      </ul>
+      <div class="callout"><p>Este teste verifica a exceção lançada pelo serviço; não verifica a resposta HTTP produzida pelo controller ou pelo advice.</p></div>
+    </section>
+
+    <section class="slide" data-title="Verify: efeito colateral">
+      <p class="eyebrow">Além da exceção · comportamento do colaborador</p>
+      <h2>Provar que a unidade não foi excluída</h2>
+      <pre class="code purple"><code>verify(repository, never()).delete(unidade);</code></pre>
+      <div class="grid">
+        <article class="card"><h3>O que verifica?</h3><p>Que o método <code>delete</code> do repositório nunca recebeu essa unidade durante a execução do cenário.</p></article>
+        <article class="card"><h3>Por que é útil?</h3><p>Uma exceção, sozinha, não prova que nenhum efeito indesejado ocorreu antes dela.</p></article>
+      </div>
+      <div class="callout"><p>Junto com o status e a mensagem, essa verificação confirma o resultado importante: <strong>a regra bloqueou a operação de escrita</strong>.</p></div>
+    </section>
+
+    <section class="slide" data-title="O que este teste cobre">
+      <p class="eyebrow">Lendo o teste com precisão</p>
+      <h2>O que podemos concluir?</h2>
+      <div class="grid">
+        <article class="card"><div class="icon good">✓</div><h3>Coberto</h3><ul><li>Unidade existente.</li><li>Contagem de dependências maior que zero.</li><li>Exceção de conflito com a mensagem esperada.</li><li>Nenhuma chamada de exclusão ao repositório.</li></ul></article>
+        <article class="card"><div class="icon warn">!</div><h3>Não coberto por este teste</h3><ul><li>ID inexistente e resposta 404 do serviço.</li><li>Unidade sem dependências e exclusão bem-sucedida.</li><li>Consulta SQL da contagem no repositório.</li><li>Tradução da exceção para JSON/HTTP pelo advice.</li></ul></article>
+      </div>
+      <div class="callout"><p>Um teste unitário deve ter uma intenção nítida. Novos comportamentos podem virar testes separados, cada qual com seu cenário.</p></div>
+    </section>
+
+    <section class="slide" data-title="Executar e conversar">
+      <p class="eyebrow">Do código à evidência</p>
+      <h2>Execute o teste</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="icon">IDEA</div>
+          <h3>IntelliJ IDEA</h3>
+          <p>Abra <code>UnidadeServiceTest</code> e clique no ícone verde ao lado do método de teste ou da classe. Escolha <strong>Run</strong>.</p>
+        </article>
+        <article class="card">
+          <div class="icon">CLI</div>
+          <h3>Maven Wrapper</h3>
+          <p>Na raiz do projeto, no terminal, execute:</p>
+          <pre class="code"><code>./mvnw -Dtest=UnidadeServiceTest test</code></pre>
+        </article>
+      </div>
+      <div class="grid" style="margin-top:18px">
+        <article class="card"><h3>Se passar</h3><p>O cenário configurado respeitou a regra e todas as verificações foram satisfeitas.</p></article>
+        <article class="card"><h3>Se falhar</h3><p>Leia a primeira asserção que falhou; ela aponta qual expectativa não foi atendida.</p></article>
+      </div>
+      <div class="callout"><p><strong>Pergunta para a turma:</strong> como adaptar o Arrange para testar uma unidade sem dependências? O que deve mudar no resultado esperado e no <code>verify</code>?</p></div>
+    </section>
+
+    <section class="slide" data-title="Exercício prático">
+      <p class="eyebrow">Agora é sua vez · teste de serviço</p>
+      <h2>Escolha uma regra e escreva um teste</h2>
+      <p class="lead">Os dois métodos seguem um fluxo parecido com o exemplo: registro existente, verificação de vínculos e bloqueio da exclusão.</p>
+      <div class="grid">
+        <article class="card">
+          <div class="icon">Opção A · RN-CA-05</div>
+          <h3><code>CarroService.excluir(id)</code></h3>
+          <p>Regra: não excluir um carro que esteja associado a uma viagem. O serviço deve lançar <strong>409 Conflict</strong> com a mensagem:</p>
+          <p><code>Não é possível excluir carro que esteja associado a uma viagem.</code></p>
+          <p>Prepare um carro existente e uma contagem de viagens maior que zero; confirme também que <code>carros.delete(carro)</code> não foi chamado.</p>
+        </article>
+        <article class="card">
+          <div class="icon">Opção B · RN-FU-05</div>
+          <h3><code>FuncionarioService.excluir(id)</code></h3>
+          <p>Regra: não excluir funcionário que seja motorista ou carona em uma viagem. O serviço deve lançar <strong>409 Conflict</strong> com a mensagem:</p>
+          <p><code>Não é possível excluir funcionário que seja motorista ou carona em uma viagem.</code></p>
+          <p>Prepare um funcionário existente e uma contagem de viagens maior que zero; confirme também que <code>funcionarios.delete(funcionario)</code> não foi chamado.</p>
+        </article>
+      </div>
+      <div class="callout"><p><strong>Em cada opção:</strong> teste o serviço real, simule somente o repositório, verifique tipo/status/mensagem da exceção e prove que a exclusão não ocorreu. Como desafio extra, teste o caminho sem vínculos.</p></div>
+    </section>
+
+    <section class="slide center" data-title="Fechamento">
+      <p class="eyebrow">Para levar da aula</p>
+      <h2>Um bom teste explica uma regra</h2>
+      <p class="lead">Prepare as respostas dos colaboradores, execute o serviço real e verifique o resultado observável — inclusive aquilo que <strong>não</strong> deve acontecer.</p>
+      <div class="callout"><p><strong>Arrange → Act → Assert → Verify</strong><br>Isolar dependências. Exercitar a regra. Confirmar o resultado.</p></div>
+    </section>
+  </main>
+
+  <div class="footer">
+    <span id="slide-title">Teste Unitário de Serviços Spring Boot</span>
+    <span class="hint">Use ← →, espaço ou Page Up / Page Down</span>
+    <div class="controls">
+      <button id="prev" type="button" aria-label="Slide anterior">←</button>
+      <span class="count" id="count">1 / 12</span>
+      <button id="next" type="button" aria-label="Próximo slide">→</button>
+    </div>
+  </div>
+  <div class="progress" id="progress"></div>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const count = document.getElementById('count');
+      const title = document.getElementById('slide-title');
+      const progress = document.getElementById('progress');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+      let current = Math.max(0, Math.min(slides.length - 1, Number(location.hash.slice(1)) - 1 || 0));
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+        count.textContent = `${current + 1} / ${slides.length}`;
+        title.textContent = slides[current].dataset.title || 'Aula 04 · Testes de serviço';
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        prev.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        history.replaceState(null, '', `#${current + 1}`);
+        slides[current].scrollTop = 0;
+      }
+      prev.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      document.addEventListener('keydown', event => {
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+      });
+      show(current);
+    })();
+  </script>
+</body>
+</html>
