@@ -1,6 +1,8 @@
 package br.senai.viagens.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TimeZoneStorage;
+import org.hibernate.annotations.TimeZoneStorageType;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -9,8 +11,10 @@ public class Viagem {
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer id;
     @Column(name="data_inicio", nullable=false)
+    @TimeZoneStorage(TimeZoneStorageType.NATIVE)
     private OffsetDateTime dataInicio;
     @Column(name="data_retorno", nullable=false)
+    @TimeZoneStorage(TimeZoneStorageType.NATIVE)
     private OffsetDateTime dataRetorno;
     @Column(name="id_motorista", nullable=false)
     private Integer idMotorista;

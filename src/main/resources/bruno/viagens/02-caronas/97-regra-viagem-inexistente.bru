@@ -1,0 +1,21 @@
+meta {
+  name: Adicionar carona a uma viagem inexistente
+  type: http
+  seq: 97
+}
+
+post {
+  url: {{baseUrl}}/viagens/999999/caronas
+  body: json
+}
+
+body:json {
+  {
+    "idFuncionario": {{motoristaTesteId}}
+  }
+}
+
+assert {
+  res.status: 404
+  res.body.status: 404
+}

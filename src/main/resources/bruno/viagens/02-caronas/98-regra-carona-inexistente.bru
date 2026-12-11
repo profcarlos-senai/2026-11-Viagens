@@ -1,0 +1,14 @@
+meta {
+  name: Remover carona inexistente da viagem
+  type: http
+  seq: 98
+}
+
+delete {
+  url: {{baseUrl}}/viagens/1/caronas/999999
+}
+
+assert {
+  res.status: 404
+  res.body.status: 404
+}

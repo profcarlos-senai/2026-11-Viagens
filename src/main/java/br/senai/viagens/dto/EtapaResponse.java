@@ -1,22 +1,14 @@
 package br.senai.viagens.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import java.time.OffsetDateTime;
+import tools.jackson.databind.annotation.JsonSerialize;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class EtapaResponse {
-    private Integer id;
-    private OffsetDateTime dataChegada;
-    private OffsetDateTime dataSaida;
-    private String motivo;
-    private String local;
-    private String cidade;
-    private String uf;
-}
+public record EtapaResponse(
+        Integer id,
+        @JsonSerialize(using = OffsetDateTimeSerializer.class) OffsetDateTime dataChegada,
+        @JsonSerialize(using = OffsetDateTimeSerializer.class) OffsetDateTime dataSaida,
+        String motivo,
+        String local,
+        String cidade,
+        String uf
+) { }

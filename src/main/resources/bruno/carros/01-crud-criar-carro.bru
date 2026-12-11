@@ -37,6 +37,13 @@ body:json {
 
 script:post-response {
   if (res.status === 201) bru.setVar("carroTesteId", res.body.id);
+
+  test("resposta de criação inclui Location do carro criado", function () {
+    const body = res.getBody();
+    const location = res.getHeader("location");
+    expect(location).to.be.a("string");
+    expect(location).to.contain(`/api/v1/carros/${body.id}`);
+  });
 }
 
 assert {

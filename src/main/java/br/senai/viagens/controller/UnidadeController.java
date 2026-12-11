@@ -23,7 +23,7 @@ public class UnidadeController {
     @PostMapping
     public ResponseEntity<UnidadeResponse> criar(@Valid @RequestBody UnidadeRequest request) {
         UnidadeResponse criada = service.criar(request);
-        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.getId()).toUri();
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.id()).toUri();
         return ResponseEntity.created(location).body(criada);
     }
 

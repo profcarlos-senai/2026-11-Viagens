@@ -1,0 +1,17 @@
+meta {
+  name: Listar unidades filtrando por UF
+  type: http
+  seq: 42
+}
+
+get {
+  url: {{baseUrl}}/unidades?uf=SC&page=0&size=20
+}
+
+assert {
+  res.status: 200
+  res.body.totalElements: 1
+  res.body.content.length: 1
+  res.body.content[0].cidade: Unidade Bruno Atualizada
+  res.body.content[0].uf: SC
+}

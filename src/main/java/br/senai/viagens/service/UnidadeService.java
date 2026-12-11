@@ -4,7 +4,6 @@ import br.senai.viagens.dto.UnidadeRequest;
 import br.senai.viagens.dto.UnidadeResponse;
 import br.senai.viagens.model.Unidade;
 import br.senai.viagens.repository.UnidadeRepository;
-import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,19 +18,16 @@ import java.util.Locale;
 @Transactional
 public class UnidadeService {
     private final UnidadeRepository repository;
-    private final ModelMapper modelMapper;
 
-    public UnidadeService(UnidadeRepository repository, ModelMapper modelMapper) {
+    public UnidadeService(UnidadeRepository repository) {
         this.repository = repository;
-        this.modelMapper = modelMapper;
     }
 
     public UnidadeResponse criar(UnidadeRequest request) {
         String cidade = request.cidade().trim();
         String uf = normalizarUf(request.uf());
         validarUnicidade(cidade, uf, null);
-        Unidade unidade = modelMapper.map(request, Unidade.class);
-        normalizar(unidade);
+        Unidade unidade = new Unidade(cidade, uf);
         try {
             return toResponse(repository.save(unidade));
         } catch (DataIntegrityViolationException e) {
@@ -53,8 +49,7 @@ public class UnidadeService {
         String cidade = request.cidade().trim();
         String uf = normalizarUf(request.uf());
         validarUnicidade(cidade, uf, id);
-        modelMapper.map(request, unidade);
-        normalizar(unidade);
+        unidade.atualizar(cidade, uf);
         try {
             return toResponse(repository.save(unidade));
         } catch (DataIntegrityViolationException e) {
@@ -83,10 +78,9 @@ public class UnidadeService {
     }
 
     private String normalizarUf(String uf) { return uf.toUpperCase(Locale.ROOT); }
-    private void normalizar(Unidade unidade) {
-        unidade.atualizar(unidade.getCidade().trim(), normalizarUf(unidade.getUf()));
+    private UnidadeResponse toResponse(Unidade unidade) {
+        return new UnidadeResponse(unidade.getId(), unidade.getCidade(), unidade.getUf());
     }
-    private UnidadeResponse toResponse(Unidade unidade) { return modelMapper.map(unidade, UnidadeResponse.class); }
     private ResponseStatusException conflito(String mensagem) {
         return new ResponseStatusException(HttpStatus.CONFLICT, mensagem);
     }

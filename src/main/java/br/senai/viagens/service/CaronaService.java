@@ -8,7 +8,6 @@ import br.senai.viagens.model.Viagem;
 import br.senai.viagens.repository.CaronaRepository;
 import br.senai.viagens.repository.FuncionarioRepository;
 import br.senai.viagens.repository.ViagemRepository;
-import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,14 +22,11 @@ public class CaronaService {
     private final CaronaRepository caronas;
     private final ViagemRepository viagens;
     private final FuncionarioRepository funcionarios;
-    private final ModelMapper modelMapper;
 
-    public CaronaService(CaronaRepository caronas, ViagemRepository viagens, FuncionarioRepository funcionarios,
-                         ModelMapper modelMapper) {
+    public CaronaService(CaronaRepository caronas, ViagemRepository viagens, FuncionarioRepository funcionarios) {
         this.caronas=caronas;
         this.viagens=viagens;
         this.funcionarios=funcionarios;
-        this.modelMapper=modelMapper;
     }
 
     public CaronaResponse adicionar(Integer idViagem, CaronaRequest request) {
@@ -46,8 +42,7 @@ public class CaronaService {
         if (caronas.contarConflitosComMotorista(funcionario.getId(), idViagem, viagem.getDataInicio(), viagem.getDataRetorno()) > 0)
             throw conflito("RN-CR-05", "O funcionário já dirige outra viagem de período sobreposto.");
         try {
-            Carona carona = modelMapper.map(request, Carona.class);
-            carona.associarAViagem(idViagem);
+            Carona carona = new Carona(idViagem, request.idFuncionario());
             Carona salva = caronas.saveAndFlush(carona);
             return resposta(salva, funcionario);
         } catch (DataIntegrityViolationException e) {
@@ -74,11 +69,8 @@ public class CaronaService {
         return viagens.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Viagem não encontrada."));
     }
     private CaronaResponse resposta(Carona carona, Funcionario funcionario) {
-        CaronaResponse response = modelMapper.map(carona, CaronaResponse.class);
-        response.setNome(funcionario.getNome());
-        response.setEmail(funcionario.getEmail());
-        response.setFone(funcionario.getFone());
-        return response;
+        return new CaronaResponse(carona.getId(), carona.getIdFuncionario(), funcionario.getNome(),
+                funcionario.getEmail(), funcionario.getFone());
     }
     private br.senai.viagens.exception.RegraNegocioException conflito(String codigo,String mensagem) { return new br.senai.viagens.exception.RegraNegocioException(HttpStatus.CONFLICT,codigo,mensagem); }
 }

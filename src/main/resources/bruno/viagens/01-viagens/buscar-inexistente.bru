@@ -1,0 +1,14 @@
+meta {
+  name: Buscar viagem inexistente
+  type: http
+  seq: 98
+}
+
+get {
+  url: {{baseUrl}}/viagens/999999
+}
+
+assert {
+  res.status: 404
+  res.body.status: 404
+}

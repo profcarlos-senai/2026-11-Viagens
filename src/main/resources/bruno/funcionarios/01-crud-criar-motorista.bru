@@ -21,6 +21,13 @@ body:json {
 
 script:post-response {
   if (res.status === 201) bru.setVar("motoristaTesteId", res.body.id);
+
+  test("resposta de criação inclui Location do funcionário criado", function () {
+    const body = res.getBody();
+    const location = res.getHeader("location");
+    expect(location).to.be.a("string");
+    expect(location).to.contain(`/api/v1/funcionarios/${body.id}`);
+  });
 }
 
 assert {

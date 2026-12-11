@@ -1,0 +1,17 @@
+meta {
+  name: Listar funcionários por unidade e trecho do nome
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/funcionarios?idUnidade=1&nome=rafael&page=0&size=20
+}
+
+assert {
+  res.status: 200
+  res.body.totalElements: 1
+  res.body.content.length: 1
+  res.body.content[0].nome: Rafael Antunes Gomes
+  res.body.content[0].idUnidade: 1
+}

@@ -1,0 +1,14 @@
+meta {
+  name: Buscar unidade inexistente
+  type: http
+  seq: 98
+}
+
+get {
+  url: {{baseUrl}}/unidades/999999
+}
+
+assert {
+  res.status: 404
+  res.body.status: 404
+}

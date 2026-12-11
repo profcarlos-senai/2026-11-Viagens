@@ -12,3 +12,15 @@ assert {
   res.status: 200
   res.body.length: 14
 }
+
+script:post-response {
+  test("retorna exatamente os carros sem conflito no intervalo", function () {
+    const placas = res.getBody().map(carro => carro.placa).sort();
+    const esperadas = [
+      "YLD2S28", "TZK4G30", "SJS2H62", "MFT3U68", "WXZ5W14", "WBJ0H04",
+      "MNL8K75", "XVL5M53", "XUX6A60", "VXH6Z08", "YFP2D07",
+      bru.getVar("placaAtualizadaTeste"), bru.getVar("placa2Teste"), bru.getVar("placa3Teste")
+    ].sort();
+    expect(placas).to.eql(esperadas);
+  });
+}

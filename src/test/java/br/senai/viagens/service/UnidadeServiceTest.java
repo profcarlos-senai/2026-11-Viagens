@@ -21,7 +21,7 @@ public class UnidadeServiceTest {
     void naoDeveExcluirUnidadeComDependencias() {
         // Arrange: configura uma unidade existente que possui funcionários ou carros.
         UnidadeRepository repository = mock(UnidadeRepository.class);
-        UnidadeService service = new UnidadeService(repository, new org.modelmapper.ModelMapper());
+        UnidadeService service = new UnidadeService(repository);
         Unidade unidade = new Unidade("Curitiba", "PR");
         when(repository.findById(1)).thenReturn(Optional.of(unidade));
         when(repository.contarDependencias(1)).thenReturn(1L);

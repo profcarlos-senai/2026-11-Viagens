@@ -22,6 +22,19 @@ body:json {
 
 script:post-response {
   if (res.status === 201) bru.setVar("etapaTesteId", res.body.id);
+
+  test("resposta de criação inclui Location da etapa criada", function () {
+    const body = res.getBody();
+    const location = res.getHeader("location");
+    expect(location).to.be.a("string");
+    expect(location).to.contain(`/api/v1/viagens/${bru.getVar("viagemTesteId")}/etapas/${body.id}`);
+  });
+
+  test("criação preserva o offset das datas enviado", function () {
+    const body = res.getBody();
+    expect(body.dataChegada).to.equal("2035-01-01T10:00:00-03:00");
+    expect(body.dataSaida).to.equal("2035-01-01T11:00:00-03:00");
+  });
 }
 
 assert {

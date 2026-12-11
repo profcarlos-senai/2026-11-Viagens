@@ -6,7 +6,6 @@ import br.senai.viagens.model.Etapa;
 import br.senai.viagens.model.Viagem;
 import br.senai.viagens.repository.EtapaRepository;
 import br.senai.viagens.repository.ViagemRepository;
-import org.modelmapper.ModelMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,20 +18,17 @@ import java.util.Locale;
 public class EtapaService {
     private final EtapaRepository etapas;
     private final ViagemRepository viagens;
-    private final ModelMapper modelMapper;
 
-    public EtapaService(EtapaRepository etapas, ViagemRepository viagens, ModelMapper modelMapper) {
+    public EtapaService(EtapaRepository etapas, ViagemRepository viagens) {
         this.etapas=etapas;
         this.viagens=viagens;
-        this.modelMapper=modelMapper;
     }
 
     public EtapaResponse criar(Integer idViagem, EtapaRequest request) {
         Viagem viagem=obterViagem(idViagem);
         validar(request, viagem, null);
-        Etapa etapa=modelMapper.map(request,Etapa.class);
-        etapa.associarAViagem(idViagem);
-        normalizar(etapa);
+        Etapa etapa = new Etapa(idViagem, request.dataChegada(), request.dataSaida(), request.motivo().trim(),
+                request.local().trim(), request.cidade().trim(), normalizarUf(request.uf()));
         return resposta(etapas.save(etapa));
     }
 
@@ -52,8 +48,8 @@ public class EtapaService {
         Viagem viagem=obterViagem(idViagem);
         Etapa etapa=obterEtapa(idViagem,idEtapa);
         validar(request, viagem, idEtapa);
-        modelMapper.map(request,etapa);
-        normalizar(etapa);
+        etapa.atualizar(request.dataChegada(), request.dataSaida(), request.motivo().trim(),
+                request.local().trim(), request.cidade().trim(), normalizarUf(request.uf()));
         return resposta(etapas.save(etapa));
     }
 
@@ -79,9 +75,8 @@ public class EtapaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Etapa não encontrada nesta viagem."));
     }
     private String normalizarUf(String uf) { return uf.toUpperCase(Locale.ROOT); }
-    private void normalizar(Etapa etapa) {
-        etapa.atualizar(etapa.getDataChegada(), etapa.getDataSaida(), etapa.getMotivo().trim(),
-                etapa.getLocal().trim(), etapa.getCidade().trim(), normalizarUf(etapa.getUf()));
+    private EtapaResponse resposta(Etapa etapa) {
+        return new EtapaResponse(etapa.getId(), etapa.getDataChegada(), etapa.getDataSaida(),
+                etapa.getMotivo(), etapa.getLocal(), etapa.getCidade(), etapa.getUf());
     }
-    private EtapaResponse resposta(Etapa e) { return modelMapper.map(e, EtapaResponse.class); }
 }

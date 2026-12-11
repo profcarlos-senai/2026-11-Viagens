@@ -1,0 +1,18 @@
+meta {
+  name: Listar viagens pelos filtros de motorista, carro, unidade e periodo
+  type: http
+  seq: 43
+}
+
+get {
+  url: {{baseUrl}}/viagens?idMotorista={{motoristaTesteId}}&idCarro={{carroTesteId}}&idUnidade=1&de=2035-01-01T08:00:00-03:00&ate=2035-01-01T18:00:00-03:00&page=0&size=10
+}
+
+assert {
+  res.status: 200
+  res.body.totalElements: 1
+  res.body.content.length: 1
+  res.body.content[0].idMotorista: {{motoristaTesteId}}
+  res.body.content[0].idCarro: {{carroTesteId}}
+  res.body.content[0].dataInicio: "2035-01-01T08:00:00-03:00"
+}

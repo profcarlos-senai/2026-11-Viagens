@@ -1,5 +1,5 @@
 meta {
-  name: Cleanup - Confirmar que a viagem removida não lista etapas
+  name: Cleanup - Rota de etapas retorna 404 sem a viagem pai
   type: http
   seq: 5
 }
@@ -10,4 +10,5 @@ get {
 
 assert {
   res.status: 404
+  res.body.status: 404
 }

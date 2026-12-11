@@ -1,0 +1,26 @@
+meta {
+  name: Listar carros por unidade e combustível
+  type: http
+  seq: 33
+}
+
+get {
+  url: {{baseUrl}}/carros?idUnidade=1&combustivel=flex&page=0&size=20
+}
+
+assert {
+  res.status: 200
+  res.body.totalElements: 2
+  res.body.content.length: 2
+}
+
+script:post-response {
+  test("todos os carros retornados respeitam os dois filtros", function () {
+    const carros = res.getBody().content;
+    expect(carros).to.have.lengthOf(2);
+    carros.forEach(carro => {
+      expect(carro.idUnidade).to.equal(1);
+      expect(carro.combustivel).to.equal("flex");
+    });
+  });
+}

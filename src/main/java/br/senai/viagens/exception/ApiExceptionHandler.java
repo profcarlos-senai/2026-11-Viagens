@@ -50,7 +50,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ProblemDetail> jsonInvalido(HttpMessageNotReadableException e,HttpServletRequest request) {
         ProblemDetail p=problem(HttpStatus.BAD_REQUEST,"JSON inválido ou valor fora do formato esperado.",request);
-        if(request.getRequestURI().startsWith("/api/carros")) p.setProperty("codigo","RN-CA-02");
+        if(request.getRequestURI().startsWith("/api/v1/carros")) p.setProperty("codigo","RN-CA-02");
         return ResponseEntity.badRequest().body(p);
     }
 
@@ -90,12 +90,12 @@ public class ApiExceptionHandler {
     }
 
     private String codigoValidacao(String caminho,String campo) {
-        if(caminho.startsWith("/api/unidades") && (campo.equals("cidade") || campo.equals("uf"))) return "RN-UN-01";
-        if(caminho.startsWith("/api/funcionarios") && campo.equals("cpf")) return "RN-FU-01";
-        if(caminho.startsWith("/api/funcionarios") && campo.equals("email")) return "RN-FU-02";
-        if(caminho.startsWith("/api/carros") && campo.equals("ano")) return "RN-CA-01";
-        if(caminho.startsWith("/api/carros") && campo.equals("combustivel")) return "RN-CA-02";
-        if(caminho.startsWith("/api/viagens") && campo.equals("ufDestino")) return "RN-VI-05";
+        if(caminho.startsWith("/api/v1/unidades") && (campo.equals("cidade") || campo.equals("uf"))) return "RN-UN-01";
+        if(caminho.startsWith("/api/v1/funcionarios") && campo.equals("cpf")) return "RN-FU-01";
+        if(caminho.startsWith("/api/v1/funcionarios") && campo.equals("email")) return "RN-FU-02";
+        if(caminho.startsWith("/api/v1/carros") && campo.equals("ano")) return "RN-CA-01";
+        if(caminho.startsWith("/api/v1/carros") && campo.equals("combustivel")) return "RN-CA-02";
+        if(caminho.startsWith("/api/v1/viagens") && campo.equals("ufDestino")) return "RN-VI-05";
         if(caminho.contains("/etapas") && campo.equals("uf")) return "RN-ET-04";
         return null;
     }

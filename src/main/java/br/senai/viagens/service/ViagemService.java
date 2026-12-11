@@ -3,7 +3,6 @@ package br.senai.viagens.service;
 import br.senai.viagens.dto.*;
 import br.senai.viagens.model.*;
 import br.senai.viagens.repository.*;
-import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,22 +22,20 @@ public class ViagemService {
     private final CaronaRepository caronas;
     private final EtapaRepository etapas;
     private final UnidadeRepository unidades;
-    private final ModelMapper modelMapper;
 
     public ViagemService(ViagemRepository viagens, FuncionarioRepository funcionarios, CarroRepository carros,
-                         CaronaRepository caronas, EtapaRepository etapas, UnidadeRepository unidades,
-                         ModelMapper modelMapper) {
+                         CaronaRepository caronas, EtapaRepository etapas, UnidadeRepository unidades) {
         this.viagens=viagens; this.funcionarios=funcionarios; this.carros=carros;
         this.caronas=caronas; this.etapas=etapas; this.unidades=unidades;
-        this.modelMapper=modelMapper;
     }
 
     public ViagemResponse criar(ViagemRequest request) {
         validarIntervalo(request.dataInicio(),request.dataRetorno());
         validarReferencias(request.idMotorista(),request.idCarro());
         validarAgenda(null,request.idMotorista(),request.idCarro(),request.dataInicio(),request.dataRetorno());
-        Viagem viagem=modelMapper.map(request,Viagem.class);
-        normalizar(viagem);
+        Viagem viagem = new Viagem(request.motivo().trim(), request.local().trim(), request.dataInicio(),
+                request.dataRetorno(), request.cidadeDestino().trim(), normalizarUf(request.ufDestino()),
+                request.idMotorista(), request.idCarro());
         try { return resposta(viagens.saveAndFlush(viagem)); }
         catch (DataIntegrityViolationException e) { throw conflito("Conflito ao reservar o carro ou motorista."); }
     }
@@ -62,14 +59,14 @@ public class ViagemService {
         var passageiros=caronas.listarDaViagem(id).stream().map(carona -> funcionarios.findById(carona.getIdFuncionario())
                 .map(p -> resposta(carona, p)).orElseThrow()).toList();
         var paradas=etapas.findByViagemIdOrderByDataChegadaAsc(id).stream()
-                .map(e -> modelMapper.map(e, EtapaResponse.class)).toList();
-        ViagemCompletaResponse response = modelMapper.map(v, ViagemCompletaResponse.class);
-        response.setDestino(new ViagemCompletaResponse.Destino(v.getCidadeDestino(),v.getUfDestino()));
-        response.setMotorista(modelMapper.map(f, ViagemCompletaResponse.Motorista.class));
-        response.setCarro(modelMapper.map(c, ViagemCompletaResponse.Carro.class));
-        response.setCaronas(passageiros);
-        response.setEtapas(paradas);
-        return response;
+                .map(this::resposta).toList();
+        return new ViagemCompletaResponse(
+                v.getId(), v.getMotivo(), v.getLocal(), v.getDataInicio(), v.getDataRetorno(),
+                new ViagemCompletaResponse.Destino(v.getCidadeDestino(), v.getUfDestino()),
+                new ViagemCompletaResponse.Motorista(f.getId(), f.getNome(), f.getEmail(), f.getFone()),
+                new ViagemCompletaResponse.Carro(c.getId(), c.getPlaca(), c.getFabricante(), c.getModelo(),
+                        c.getAno(), c.getCombustivel()),
+                passageiros, paradas);
     }
 
     public ViagemResponse atualizar(Integer id,ViagemRequest request) {
@@ -85,8 +82,9 @@ public class ViagemService {
             if(caronas.contarConflitosAgenda(carona.getIdFuncionario(),id,request.dataInicio(),request.dataRetorno())>0)
                 throw conflito("O novo período conflita com a agenda de uma carona.");
         }
-        modelMapper.map(request,v);
-        normalizar(v);
+        v.atualizar(request.motivo().trim(), request.local().trim(), request.dataInicio(), request.dataRetorno(),
+                request.cidadeDestino().trim(), normalizarUf(request.ufDestino()),
+                request.idMotorista(), request.idCarro());
         try { return resposta(viagens.saveAndFlush(v)); }
         catch(DataIntegrityViolationException e) { throw conflito("Conflito ao atualizar a viagem."); }
     }
@@ -111,16 +109,17 @@ public class ViagemService {
     private Viagem obter(Integer id) { return viagens.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Viagem não encontrada.")); }
     private String normalizarUf(String uf) { return uf.toUpperCase(Locale.ROOT); }
     private CaronaResponse resposta(Carona carona, Funcionario funcionario) {
-        CaronaResponse response = modelMapper.map(carona, CaronaResponse.class);
-        response.setNome(funcionario.getNome());
-        response.setEmail(funcionario.getEmail());
-        response.setFone(funcionario.getFone());
-        return response;
+        return new CaronaResponse(carona.getId(), carona.getIdFuncionario(), funcionario.getNome(),
+                funcionario.getEmail(), funcionario.getFone());
     }
-    private void normalizar(Viagem viagem) {
-        viagem.atualizar(viagem.getMotivo().trim(),viagem.getLocal().trim(),viagem.getDataInicio(),viagem.getDataRetorno(),
-                viagem.getCidadeDestino().trim(),normalizarUf(viagem.getUfDestino()),viagem.getIdMotorista(),viagem.getIdCarro());
+    private EtapaResponse resposta(Etapa etapa) {
+        return new EtapaResponse(etapa.getId(), etapa.getDataChegada(), etapa.getDataSaida(),
+                etapa.getMotivo(), etapa.getLocal(), etapa.getCidade(), etapa.getUf());
     }
-    private ViagemResponse resposta(Viagem v) { return modelMapper.map(v, ViagemResponse.class); }
+    private ViagemResponse resposta(Viagem viagem) {
+        return new ViagemResponse(viagem.getId(), viagem.getMotivo(), viagem.getLocal(),
+                viagem.getDataInicio(), viagem.getDataRetorno(), viagem.getCidadeDestino(),
+                viagem.getUfDestino(), viagem.getIdMotorista(), viagem.getIdCarro());
+    }
     private ResponseStatusException conflito(String mensagem) { return new ResponseStatusException(HttpStatus.CONFLICT,mensagem); }
 }

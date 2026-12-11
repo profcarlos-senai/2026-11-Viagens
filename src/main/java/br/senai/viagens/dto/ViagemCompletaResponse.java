@@ -1,60 +1,25 @@
 package br.senai.viagens.dto;
 
 import br.senai.viagens.model.Combustivel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
 import java.time.OffsetDateTime;
 import java.util.List;
+import tools.jackson.databind.annotation.JsonSerialize;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class ViagemCompletaResponse {
-    private Integer id;
-    private String motivo;
-    private String local;
-    private OffsetDateTime dataInicio;
-    private OffsetDateTime dataRetorno;
-    private Destino destino;
-    private Motorista motorista;
-    private Carro carro;
-    private List<CaronaResponse> caronas;
-    private List<EtapaResponse> etapas;
+public record ViagemCompletaResponse(
+        Integer id,
+        String motivo,
+        String local,
+        @JsonSerialize(using = OffsetDateTimeSerializer.class) OffsetDateTime dataInicio,
+        @JsonSerialize(using = OffsetDateTimeSerializer.class) OffsetDateTime dataRetorno,
+        Destino destino,
+        Motorista motorista,
+        Carro carro,
+        List<CaronaResponse> caronas,
+        List<EtapaResponse> etapas
+) {
+    public record Destino(String cidade, String uf) { }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class Destino {
-        private String cidade;
-        private String uf;
-    }
+    public record Motorista(Integer id, String nome, String email, String fone) { }
 
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class Motorista {
-        private Integer id;
-        private String nome;
-        private String email;
-        private String fone;
-    }
-
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class Carro {
-        private Integer id;
-        private String placa;
-        private String fabricante;
-        private String modelo;
-        private Short ano;
-        private Combustivel combustivel;
-    }
+    public record Carro(Integer id, String placa, String fabricante, String modelo, Short ano, Combustivel combustivel) { }
 }

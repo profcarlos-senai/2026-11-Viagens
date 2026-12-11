@@ -18,6 +18,13 @@ body:json {
 
 script:post-response {
   if (res.status === 201) bru.setVar("unidadeTesteId", res.body.id);
+
+  test("resposta de criação inclui Location da unidade criada", function () {
+    const body = res.getBody();
+    const location = res.getHeader("location");
+    expect(location).to.be.a("string");
+    expect(location).to.contain(`/api/v1/unidades/${body.id}`);
+  });
 }
 
 assert {

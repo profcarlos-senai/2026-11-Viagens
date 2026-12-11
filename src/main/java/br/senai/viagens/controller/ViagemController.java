@@ -23,7 +23,7 @@ public class ViagemController {
 
     @PostMapping public ResponseEntity<ViagemResponse> criar(@Valid @RequestBody ViagemRequest request) {
         var criada=service.criar(request);
-        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.getId()).toUri();
+        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.id()).toUri();
         return ResponseEntity.created(location).body(criada);
     }
     @GetMapping public Page<ViagemResponse> listar(@RequestParam(required=false) Integer idMotorista,

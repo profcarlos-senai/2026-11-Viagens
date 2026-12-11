@@ -24,6 +24,19 @@ body:json {
 
 script:post-response {
   if (res.status === 201) bru.setVar("viagemTesteId", res.body.id);
+
+  test("resposta de criação inclui Location da viagem criada", function () {
+    const body = res.getBody();
+    const location = res.getHeader("location");
+    expect(location).to.be.a("string");
+    expect(location).to.contain(`/api/v1/viagens/${body.id}`);
+  });
+
+  test("criação preserva o offset das datas enviado", function () {
+    const body = res.getBody();
+    expect(body.dataInicio).to.equal("2035-01-01T08:00:00-03:00");
+    expect(body.dataRetorno).to.equal("2035-01-01T18:00:00-03:00");
+  });
 }
 
 assert {

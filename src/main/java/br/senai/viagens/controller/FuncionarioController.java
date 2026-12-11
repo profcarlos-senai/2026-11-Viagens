@@ -20,7 +20,7 @@ public class FuncionarioController {
 
     @PostMapping public ResponseEntity<FuncionarioResponse> criar(@Valid @RequestBody FuncionarioRequest request) {
         var criado=service.criar(request);
-        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criado.getId()).toUri();
+        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criado.id()).toUri();
         return ResponseEntity.created(location).body(criado);
     }
     @GetMapping public Page<FuncionarioResponse> listar(@RequestParam(required=false) Integer idUnidade,
