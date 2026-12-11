@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Excluir viagem entre unidades diferentes
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{baseUrl}}/viagens/{{viagemUnidadesDiferentesId}}
+}
+
+assert {
+  res.status: 204
+}

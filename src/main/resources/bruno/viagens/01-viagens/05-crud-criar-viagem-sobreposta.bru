@@ -1,0 +1,32 @@
+meta {
+  name: CRUD - Criar viagem sobreposta para regras
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Viagem sobreposta Bruno",
+    "local": "Sede",
+    "dataInicio": "2035-01-01T12:00:00-03:00",
+    "dataRetorno": "2035-01-01T13:00:00-03:00",
+    "cidadeDestino": "Londrina",
+    "ufDestino": "pr",
+    "idMotorista": {{motorista3TesteId}},
+    "idCarro": {{carro3TesteId}}
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("viagem3TesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+}

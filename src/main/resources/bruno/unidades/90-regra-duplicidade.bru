@@ -1,0 +1,22 @@
+meta {
+  name: Regra RN-UN-03 - Unidade duplicada
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/unidades
+  body: json
+}
+
+body:json {
+  {
+    "cidade": " curitiba ",
+    "uf": "pr"
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-UN-03
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Regra RN-FU-02 - E-mail inválido
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/funcionarios
+  body: json
+}
+
+body:json {
+  {
+    "cpf": "{{cpfMotorista}}",
+    "nome": "E-mail Inválido",
+    "email": "nao-e-email",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 400
+  res.body.erros[0].campo: email
+}

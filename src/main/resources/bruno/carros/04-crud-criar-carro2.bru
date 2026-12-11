@@ -1,0 +1,30 @@
+meta {
+  name: CRUD - Criar segundo carro
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/carros
+  body: json
+}
+
+body:json {
+  {
+    "placa": "{{placa2Teste}}",
+    "fabricante": "Bruno",
+    "modelo": "Apoio",
+    "ano": 2027,
+    "combustivel": "etanol",
+    "idUnidade": 1
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("carro2TesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+}

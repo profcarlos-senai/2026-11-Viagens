@@ -1,0 +1,15 @@
+meta {
+  name: CRUD - Consultar unidade
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/unidades/{{unidadeTesteId}}
+}
+
+assert {
+  res.status: 200
+  res.body.id: isNumber
+  res.body.uf: PR
+}

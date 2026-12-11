@@ -1,0 +1,25 @@
+meta {
+  name: Regra RN-CA-02 - Combustível inválido
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/carros
+  body: json
+}
+
+body:json {
+  {
+    "placa": "COMB999",
+    "fabricante": "Bruno",
+    "modelo": "Inválido",
+    "ano": 2028,
+    "combustivel": "agua",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 400
+}

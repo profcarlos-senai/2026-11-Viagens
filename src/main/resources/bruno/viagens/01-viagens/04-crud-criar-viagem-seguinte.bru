@@ -1,0 +1,32 @@
+meta {
+  name: CRUD - Criar viagem não sobreposta
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Viagem seguinte Bruno",
+    "local": "Sede",
+    "dataInicio": "2035-01-02T08:00:00-03:00",
+    "dataRetorno": "2035-01-02T18:00:00-03:00",
+    "cidadeDestino": "Ponta Grossa",
+    "ufDestino": "pr",
+    "idMotorista": {{motorista2TesteId}},
+    "idCarro": {{carro2TesteId}}
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("viagem2TesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+}

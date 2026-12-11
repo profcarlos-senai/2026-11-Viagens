@@ -1,0 +1,28 @@
+meta {
+  name: Regra RN-VI-03 - Intervalos fechados nas pontas
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Conflito no limite",
+    "local": "Sede",
+    "dataInicio": "2026-05-27T18:30:00-03:00",
+    "dataRetorno": "2026-05-27T19:00:00-03:00",
+    "cidadeDestino": "Curitiba",
+    "ufDestino": "PR",
+    "idMotorista": 2,
+    "idCarro": 1
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-VI-03
+}

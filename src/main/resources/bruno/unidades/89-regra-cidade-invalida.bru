@@ -1,0 +1,23 @@
+meta {
+  name: Rejeitar unidade sem cidade
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/unidades
+  body: json
+}
+
+body:json {
+  {
+    "cidade": "",
+    "uf": "PR"
+  }
+}
+
+assert {
+  res.status: 400
+  res.body.erros.length: 1
+  res.body.erros[0].campo: cidade
+}

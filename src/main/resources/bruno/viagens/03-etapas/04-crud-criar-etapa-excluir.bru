@@ -1,0 +1,29 @@
+meta {
+  name: CRUD - Criar etapa para exclusão
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/etapas
+  body: json
+}
+
+body:json {
+  {
+    "dataChegada": "2035-01-01T14:00:00-03:00",
+    "dataSaida": "2035-01-01T15:00:00-03:00",
+    "motivo": "Etapa temporária",
+    "local": "Posto",
+    "cidade": "Curitiba",
+    "uf": "PR"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("etapaExcluirTesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+}

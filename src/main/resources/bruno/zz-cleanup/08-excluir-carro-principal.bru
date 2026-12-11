@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Excluir carro principal
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/carros/{{carroTesteId}}
+}
+
+assert {
+  res.status: 204
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Regra RN-VI-01 - Retorno antes da saída
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Intervalo inválido",
+    "local": "Sede",
+    "dataInicio": "2036-01-02T18:00:00-03:00",
+    "dataRetorno": "2036-01-02T08:00:00-03:00",
+    "cidadeDestino": "Curitiba",
+    "ufDestino": "PR",
+    "idMotorista": 1,
+    "idCarro": 1
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-VI-01
+}

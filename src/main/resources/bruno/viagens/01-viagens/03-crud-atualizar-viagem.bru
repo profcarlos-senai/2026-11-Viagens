@@ -1,0 +1,29 @@
+meta {
+  name: CRUD - Atualizar viagem sem conflito próprio
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Ciclo CRUD Bruno atualizado",
+    "local": "Sede atualizada",
+    "dataInicio": "2035-01-01T08:00:00-03:00",
+    "dataRetorno": "2035-01-01T18:00:00-03:00",
+    "cidadeDestino": "Joinville",
+    "ufDestino": "sc",
+    "idMotorista": {{motoristaTesteId}},
+    "idCarro": {{carroTesteId}}
+  }
+}
+
+assert {
+  res.status: 200
+  res.body.motivo: Ciclo CRUD Bruno atualizado
+  res.body.ufDestino: SC
+}

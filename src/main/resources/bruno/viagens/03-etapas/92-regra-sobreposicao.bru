@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-ET-03 - Etapas sobrepostas
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/etapas
+  body: json
+}
+
+body:json {
+  {
+    "dataChegada": "2035-01-01T10:30:00-03:00",
+    "dataSaida": "2035-01-01T11:00:00-03:00",
+    "motivo": "Sobreposição",
+    "local": "Posto",
+    "cidade": "Curitiba",
+    "uf": "PR"
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-ET-03
+}

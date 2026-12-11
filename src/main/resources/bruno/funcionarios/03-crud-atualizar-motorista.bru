@@ -1,0 +1,26 @@
+meta {
+  name: CRUD - Atualizar motorista
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/funcionarios/{{motoristaTesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "cpf": "{{cpfMotorista}}",
+    "nome": "Motorista Bruno Atualizado",
+    "email": "motorista.atualizado.{{runId}}@example.com",
+    "fone": "41999990002",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 200
+  res.body.nome: Motorista Bruno Atualizado
+  res.body.email: isString
+}

@@ -1,0 +1,29 @@
+meta {
+  name: CRUD - Criar segundo motorista
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/funcionarios
+  body: json
+}
+
+body:json {
+  {
+    "cpf": "{{cpfMotorista2}}",
+    "nome": "Segundo Motorista Bruno",
+    "email": "motorista2.{{runId}}@example.com",
+    "fone": "41999990004",
+    "idUnidade": 1
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("motorista2TesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+}

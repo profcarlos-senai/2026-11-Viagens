@@ -1,0 +1,14 @@
+meta {
+  name: Regra RN-UN-04 - Impedir exclusão de unidade dependente
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/unidades/1
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-UN-04
+}

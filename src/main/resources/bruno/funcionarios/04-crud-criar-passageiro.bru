@@ -1,0 +1,29 @@
+meta {
+  name: CRUD - Criar passageiro
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/funcionarios
+  body: json
+}
+
+body:json {
+  {
+    "cpf": "{{cpfPassageiro}}",
+    "nome": "Passageiro Bruno",
+    "email": "passageiro.{{runId}}@example.com",
+    "fone": "41999990003",
+    "idUnidade": 1
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("passageiroTesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+}

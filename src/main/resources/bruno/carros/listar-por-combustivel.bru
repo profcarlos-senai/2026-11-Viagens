@@ -1,0 +1,16 @@
+meta {
+  name: Listar carros flex
+  type: http
+  seq: 30
+}
+
+get {
+  url: {{baseUrl}}/carros?combustivel=flex&page=0&size=20
+}
+
+assert {
+  res.status: 200
+  res.body.totalElements: 8
+  res.body.content.length: 8
+  res.body.content[0].combustivel: flex
+}

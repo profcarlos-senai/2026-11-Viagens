@@ -1,0 +1,33 @@
+meta {
+  name: CRUD - Criar viagem principal
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Ciclo CRUD Bruno",
+    "local": "Sede",
+    "dataInicio": "2035-01-01T08:00:00-03:00",
+    "dataRetorno": "2035-01-01T18:00:00-03:00",
+    "cidadeDestino": "Curitiba",
+    "ufDestino": "pr",
+    "idMotorista": {{motoristaTesteId}},
+    "idCarro": {{carroTesteId}}
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("viagemTesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+  res.body.ufDestino: PR
+}

@@ -1,0 +1,27 @@
+meta {
+  name: CRUD - Atualizar etapa
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/etapas/{{etapaTesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "dataChegada": "2035-01-01T10:00:00-03:00",
+    "dataSaida": "2035-01-01T11:30:00-03:00",
+    "motivo": "Parada Bruno atualizada",
+    "local": "Posto atualizado",
+    "cidade": "Joinville",
+    "uf": "sc"
+  }
+}
+
+assert {
+  res.status: 200
+  res.body.motivo: Parada Bruno atualizada
+  res.body.uf: SC
+}

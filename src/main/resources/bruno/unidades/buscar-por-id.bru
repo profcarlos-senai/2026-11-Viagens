@@ -1,0 +1,16 @@
+meta {
+  name: Buscar unidade por ID
+  type: http
+  seq: 41
+}
+
+get {
+  url: {{baseUrl}}/unidades/1
+}
+
+assert {
+  res.status: 200
+  res.body.id: 1
+  res.body.cidade: Pato Branco
+  res.body.uf: PR
+}

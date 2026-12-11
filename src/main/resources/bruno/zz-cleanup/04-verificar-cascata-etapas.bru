@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Confirmar que a viagem removida não lista etapas
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/etapas
+}
+
+assert {
+  res.status: 404
+}

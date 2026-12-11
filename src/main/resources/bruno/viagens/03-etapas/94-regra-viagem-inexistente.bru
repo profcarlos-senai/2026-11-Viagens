@@ -1,0 +1,25 @@
+meta {
+  name: Regra RN-ET-05 - Viagem inexistente
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/viagens/999999/etapas
+  body: json
+}
+
+body:json {
+  {
+    "dataChegada": "2035-01-01T12:00:00-03:00",
+    "dataSaida": "2035-01-01T13:00:00-03:00",
+    "motivo": "Viagem inexistente",
+    "local": "Posto",
+    "cidade": "Curitiba",
+    "uf": "PR"
+  }
+}
+
+assert {
+  res.status: 404
+}

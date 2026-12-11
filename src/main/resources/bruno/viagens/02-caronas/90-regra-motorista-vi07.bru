@@ -1,0 +1,28 @@
+meta {
+  name: Regra RN-VI-07 - Motorista não pode ser carona na viagem
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Ciclo CRUD Bruno",
+    "local": "Sede",
+    "dataInicio": "2035-01-01T08:00:00-03:00",
+    "dataRetorno": "2035-01-01T18:00:00-03:00",
+    "cidadeDestino": "Joinville",
+    "ufDestino": "SC",
+    "idMotorista": {{passageiroTesteId}},
+    "idCarro": {{carroTesteId}}
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-CR-03
+}

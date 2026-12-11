@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-CA-03 - Placa duplicada normalizada
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/carros
+  body: json
+}
+
+body:json {
+  {
+    "placa": "y ld2s28",
+    "fabricante": "Bruno",
+    "modelo": "Duplicado",
+    "ano": 2028,
+    "combustivel": "flex",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-CA-03
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-ET-04 - UF da etapa inválida
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/etapas
+  body: json
+}
+
+body:json {
+  {
+    "dataChegada": "2035-01-01T12:00:00-03:00",
+    "dataSaida": "2035-01-01T13:00:00-03:00",
+    "motivo": "UF inválida",
+    "local": "Posto",
+    "cidade": "Curitiba",
+    "uf": "PRX"
+  }
+}
+
+assert {
+  res.status: 400
+  res.body.erros[0].campo: uf
+}

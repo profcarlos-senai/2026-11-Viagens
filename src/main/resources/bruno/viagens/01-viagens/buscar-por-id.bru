@@ -1,0 +1,17 @@
+meta {
+  name: Buscar viagem por ID
+  type: http
+  seq: 41
+}
+
+get {
+  url: {{baseUrl}}/viagens/1
+}
+
+assert {
+  res.status: 200
+  res.body.id: 1
+  res.body.motivo: Treinamento de instrutores
+  res.body.idMotorista: 1
+  res.body.idCarro: 2
+}

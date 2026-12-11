@@ -1,0 +1,28 @@
+meta {
+  name: Regra RN-VI-05 - UF de destino inválida
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "UF inválida",
+    "local": "Sede",
+    "dataInicio": "2036-01-02T08:00:00-03:00",
+    "dataRetorno": "2036-01-02T18:00:00-03:00",
+    "cidadeDestino": "Curitiba",
+    "ufDestino": "PRX",
+    "idMotorista": 2,
+    "idCarro": 1
+  }
+}
+
+assert {
+  res.status: 400
+  res.body.erros[0].campo: ufDestino
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-UN-01 - Cidade acima de 100 caracteres
+  type: http
+  seq: 9
+}
+
+script:pre-request {
+  bru.setVar("cidadeAcimaDoLimite", "C".repeat(101));
+}
+
+post {
+  url: {{baseUrl}}/unidades
+  body: json
+}
+
+body:json {
+  {
+    "cidade": "{{cidadeAcimaDoLimite}}",
+    "uf": "PR"
+  }
+}
+
+assert {
+  res.status: 400
+  res.body.erros[0].campo: cidade
+}

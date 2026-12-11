@@ -1,0 +1,15 @@
+meta {
+  name: CRUD - Consultar carro
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/carros/{{carroTesteId}}
+}
+
+assert {
+  res.status: 200
+  res.body.id: isNumber
+  res.body.placa: {{placaTeste}}
+}

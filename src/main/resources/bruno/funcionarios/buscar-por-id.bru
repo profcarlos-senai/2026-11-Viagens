@@ -1,0 +1,16 @@
+meta {
+  name: Buscar funcionário por ID
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/funcionarios/1
+}
+
+assert {
+  res.status: 200
+  res.body.id: 1
+  res.body.nome: Carlos Eduardo Menezes
+  res.body.idUnidade: 1
+}

@@ -1,0 +1,16 @@
+meta {
+  name: Buscar etapa por ID
+  type: http
+  seq: 41
+}
+
+get {
+  url: {{baseUrl}}/viagens/1/etapas/1
+}
+
+assert {
+  res.status: 200
+  res.body.id: 1
+  res.body.motivo: Parada para almoço e descanso
+  res.body.cidade: Irati
+}

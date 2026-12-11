@@ -1,0 +1,16 @@
+meta {
+  name: CRUD - Consultar viagem
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}
+}
+
+assert {
+  res.status: 200
+  res.body.id: isNumber
+  res.body.idMotorista: isNumber
+  res.body.cidadeDestino: Curitiba
+}

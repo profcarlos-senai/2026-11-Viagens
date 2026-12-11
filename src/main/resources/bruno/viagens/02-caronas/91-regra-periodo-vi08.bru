@@ -1,0 +1,28 @@
+meta {
+  name: Regra RN-VI-08 - Atualização conflita com agenda de carona
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/viagens/{{viagem2TesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Viagem seguinte Bruno",
+    "local": "Sede",
+    "dataInicio": "2035-01-01T17:00:00-03:00",
+    "dataRetorno": "2035-01-02T18:00:00-03:00",
+    "cidadeDestino": "Ponta Grossa",
+    "ufDestino": "PR",
+    "idMotorista": {{motorista2TesteId}},
+    "idCarro": {{carro2TesteId}}
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-VI-08
+}

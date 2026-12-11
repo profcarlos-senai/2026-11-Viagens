@@ -1,0 +1,15 @@
+meta {
+  name: CRUD - Consultar motorista
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/funcionarios/{{motoristaTesteId}}
+}
+
+assert {
+  res.status: 200
+  res.body.id: isNumber
+  res.body.nome: Motorista Bruno
+}

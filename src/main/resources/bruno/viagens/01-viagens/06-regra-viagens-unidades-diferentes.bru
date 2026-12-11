@@ -1,0 +1,32 @@
+meta {
+  name: Regra CA-23 - Motorista e carro de unidades diferentes
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Unidades diferentes",
+    "local": "Sede",
+    "dataInicio": "2037-01-01T08:00:00-03:00",
+    "dataRetorno": "2037-01-01T18:00:00-03:00",
+    "cidadeDestino": "Curitiba",
+    "ufDestino": "PR",
+    "idMotorista": {{motoristaTesteId}},
+    "idCarro": 3
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("viagemUnidadesDiferentesId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+}

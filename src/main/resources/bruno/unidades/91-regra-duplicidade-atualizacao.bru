@@ -1,0 +1,22 @@
+meta {
+  name: Regra RN-UN-03 - Atualização duplicada
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/unidades/{{unidadeTesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "cidade": "Curitiba",
+    "uf": "PR"
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-UN-03
+}

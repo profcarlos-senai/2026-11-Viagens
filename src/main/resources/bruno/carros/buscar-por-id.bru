@@ -1,0 +1,16 @@
+meta {
+  name: Buscar carro por ID
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/carros/1
+}
+
+assert {
+  res.status: 200
+  res.body.id: 1
+  res.body.placa: YLD2S28
+  res.body.modelo: Argo
+}

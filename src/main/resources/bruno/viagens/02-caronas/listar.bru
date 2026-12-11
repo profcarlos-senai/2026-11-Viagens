@@ -1,0 +1,14 @@
+meta {
+  name: Listar caronas da viagem
+  type: http
+  seq: 40
+}
+
+get {
+  url: {{baseUrl}}/viagens/1/caronas
+}
+
+assert {
+  res.status: 200
+  res.body.length: 2
+}

@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Excluir viagem e remover dependências em cascata
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}
+}
+
+assert {
+  res.status: 204
+}

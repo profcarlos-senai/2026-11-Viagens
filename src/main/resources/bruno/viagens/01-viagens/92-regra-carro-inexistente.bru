@@ -1,0 +1,28 @@
+meta {
+  name: Regra RN-VI-02 - Carro inexistente
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Carro inexistente",
+    "local": "Sede",
+    "dataInicio": "2036-01-02T08:00:00-03:00",
+    "dataRetorno": "2036-01-02T18:00:00-03:00",
+    "cidadeDestino": "Curitiba",
+    "ufDestino": "PR",
+    "idMotorista": 2,
+    "idCarro": 999999
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-VI-02
+}

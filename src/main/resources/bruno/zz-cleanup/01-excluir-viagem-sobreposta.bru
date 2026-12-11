@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Excluir viagem sobreposta
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/viagens/{{viagem3TesteId}}
+}
+
+assert {
+  res.status: 204
+}

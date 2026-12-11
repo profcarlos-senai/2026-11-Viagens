@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-ET-02 - Etapa fora do período
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/etapas
+  body: json
+}
+
+body:json {
+  {
+    "dataChegada": "2035-01-01T07:00:00-03:00",
+    "dataSaida": "2035-01-01T07:30:00-03:00",
+    "motivo": "Fora da viagem",
+    "local": "Posto",
+    "cidade": "Curitiba",
+    "uf": "PR"
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-ET-02
+}

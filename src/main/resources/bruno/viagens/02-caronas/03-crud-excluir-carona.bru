@@ -1,0 +1,13 @@
+meta {
+  name: CRUD - Excluir carona
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/caronas/{{caronaExcluirTesteId}}
+}
+
+assert {
+  res.status: 204
+}

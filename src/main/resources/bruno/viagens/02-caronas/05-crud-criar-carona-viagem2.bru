@@ -1,0 +1,25 @@
+meta {
+  name: CRUD - Adicionar passageiro à viagem seguinte
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/viagens/{{viagem2TesteId}}/caronas
+  body: json
+}
+
+body:json {
+  {
+    "idFuncionario": {{passageiroTesteId}}
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("caronaViagem2TesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.idFuncionario: isNumber
+}

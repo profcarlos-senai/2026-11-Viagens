@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-CA-01 - Ano abaixo do mínimo
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/carros
+  body: json
+}
+
+body:json {
+  {
+    "placa": "ANO1900",
+    "fabricante": "Bruno",
+    "modelo": "Inválido",
+    "ano": 1989,
+    "combustivel": "flex",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 400
+  res.body.erros[0].campo: ano
+}

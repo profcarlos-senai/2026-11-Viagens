@@ -1,0 +1,24 @@
+meta {
+  name: Regra RN-FU-03 - CPF duplicado
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/funcionarios
+  body: json
+}
+
+body:json {
+  {
+    "cpf": "30802300278",
+    "nome": "CPF Duplicado",
+    "email": "cpf-duplicado.{{runId}}@example.com",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-FU-03
+}

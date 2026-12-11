@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Confirmar que a viagem removida não lista caronas
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/caronas
+}
+
+assert {
+  res.status: 404
+}

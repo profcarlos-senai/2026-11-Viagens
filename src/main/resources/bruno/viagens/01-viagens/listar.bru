@@ -1,0 +1,15 @@
+meta {
+  name: Listar viagens
+  type: http
+  seq: 40
+}
+
+get {
+  url: {{baseUrl}}/viagens?page=0&size=50
+}
+
+assert {
+  res.status: 200
+  res.body.totalElements: 23
+  res.body.content.length: 23
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Regra RN-VI-04 - Motorista com período sobreposto
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/viagens
+  body: json
+}
+
+body:json {
+  {
+    "motivo": "Conflito de motorista",
+    "local": "Sede",
+    "dataInicio": "2026-01-13T08:00:00-03:00",
+    "dataRetorno": "2026-01-13T18:00:00-03:00",
+    "cidadeDestino": "Curitiba",
+    "ufDestino": "PR",
+    "idMotorista": 1,
+    "idCarro": 1
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-VI-04
+}

@@ -1,0 +1,27 @@
+meta {
+  name: CRUD - Atualizar carro
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/carros/{{carroTesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "placa": " {{placaAtualizadaTeste}} ",
+    "fabricante": "Bruno Atualizado",
+    "modelo": "Teste Atualizado",
+    "ano": 2029,
+    "combustivel": "gasolina",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 200
+  res.body.placa: {{placaAtualizadaTeste}}
+  res.body.modelo: Teste Atualizado
+}

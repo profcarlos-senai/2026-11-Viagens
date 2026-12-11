@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Excluir viagem seguinte e sua carona
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/viagens/{{viagem2TesteId}}
+}
+
+assert {
+  res.status: 204
+}

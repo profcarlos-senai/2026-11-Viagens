@@ -1,0 +1,14 @@
+meta {
+  name: Regra de disponibilidade - Excluir carro reservado no intervalo
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/carros/disponiveis?inicio=2026-01-13T08:30:00-03:00&fim=2026-01-13T12:00:00-03:00
+}
+
+assert {
+  res.status: 200
+  res.body.length: 14
+}

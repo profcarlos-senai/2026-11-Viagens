@@ -1,0 +1,21 @@
+meta {
+  name: Regra RN-CR-01 - Funcionário inexistente
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/viagens/1/caronas
+  body: json
+}
+
+body:json {
+  {
+    "idFuncionario": 999999
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-CR-01
+}

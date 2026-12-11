@@ -1,0 +1,24 @@
+meta {
+  name: Regra RN-FU-03 - E-mail duplicado sem diferenciar caixa
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/funcionarios
+  body: json
+}
+
+body:json {
+  {
+    "cpf": "{{cpfPassageiro}}",
+    "nome": "E-mail Duplicado",
+    "email": "CARLOS.MENEZES@EXEMPLO.COM.BR",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-FU-03
+}

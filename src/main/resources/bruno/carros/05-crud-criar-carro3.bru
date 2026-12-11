@@ -1,0 +1,30 @@
+meta {
+  name: CRUD - Criar terceiro carro
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/carros
+  body: json
+}
+
+body:json {
+  {
+    "placa": "{{placa3Teste}}",
+    "fabricante": "Bruno",
+    "modelo": "Reserva",
+    "ano": 2026,
+    "combustivel": "diesel",
+    "idUnidade": 1
+  }
+}
+
+script:post-response {
+  if (res.status === 201) bru.setVar("carro3TesteId", res.body.id);
+}
+
+assert {
+  res.status: 201
+  res.body.id: isNumber
+}

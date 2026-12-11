@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-CA-01 - Ano acima do máximo
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/carros
+  body: json
+}
+
+body:json {
+  {
+    "placa": "ANO2101",
+    "fabricante": "Bruno",
+    "modelo": "Inválido",
+    "ano": 2101,
+    "combustivel": "flex",
+    "idUnidade": 1
+  }
+}
+
+assert {
+  res.status: 400
+  res.body.erros[0].campo: ano
+}

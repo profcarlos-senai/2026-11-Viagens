@@ -1,0 +1,19 @@
+meta {
+  name: Buscar viagem completa
+  type: http
+  seq: 42
+}
+
+get {
+  url: {{baseUrl}}/viagens/1/completa
+}
+
+assert {
+  res.status: 200
+  res.body.id: 1
+  res.body.destino.cidade: Guarapuava
+  res.body.motorista.nome: Carlos Eduardo Menezes
+  res.body.carro.placa: YHV1F88
+  res.body.caronas.length: 2
+  res.body.etapas.length: 2
+}

@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Excluir motorista
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{baseUrl}}/funcionarios/{{motoristaTesteId}}
+}
+
+assert {
+  res.status: 204
+}

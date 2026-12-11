@@ -1,0 +1,13 @@
+meta {
+  name: Cleanup - Excluir segundo carro
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/carros/{{carro2TesteId}}
+}
+
+assert {
+  res.status: 204
+}

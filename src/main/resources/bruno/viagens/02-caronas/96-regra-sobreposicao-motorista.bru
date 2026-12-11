@@ -1,0 +1,21 @@
+meta {
+  name: Regra RN-CR-05 - Motorista não pode ser carona em período sobreposto
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/viagens/{{viagem3TesteId}}/caronas
+  body: json
+}
+
+body:json {
+  {
+    "idFuncionario": {{motoristaTesteId}}
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-CR-05
+}

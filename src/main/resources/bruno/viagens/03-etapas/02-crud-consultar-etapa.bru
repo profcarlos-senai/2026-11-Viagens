@@ -1,0 +1,15 @@
+meta {
+  name: CRUD - Consultar etapa
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/viagens/{{viagemTesteId}}/etapas/{{etapaTesteId}}
+}
+
+assert {
+  res.status: 200
+  res.body.id: isNumber
+  res.body.cidade: Curitiba
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Regra RN-FU-04 - Unidade inexistente
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/funcionarios
+  body: json
+}
+
+body:json {
+  {
+    "cpf": "{{cpfPassageiro}}",
+    "nome": "Unidade Inexistente",
+    "email": "unidade-inexistente.{{runId}}@example.com",
+    "idUnidade": 999999
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-FU-04
+}

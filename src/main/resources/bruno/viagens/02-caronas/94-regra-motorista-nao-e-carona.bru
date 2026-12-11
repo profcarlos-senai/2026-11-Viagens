@@ -1,0 +1,21 @@
+meta {
+  name: Regra RN-CR-03 - Motorista não pode ser carona
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/viagens/1/caronas
+  body: json
+}
+
+body:json {
+  {
+    "idFuncionario": 1
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-CR-03
+}

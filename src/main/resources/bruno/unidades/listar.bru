@@ -1,0 +1,16 @@
+meta {
+  name: Listar unidades
+  type: http
+  seq: 40
+}
+
+get {
+  url: {{baseUrl}}/unidades?page=0&size=20
+}
+
+assert {
+  res.status: 200
+  res.body.totalElements: 7
+  res.body.content.length: 7
+  res.body.content[0].cidade: Cascavel
+}

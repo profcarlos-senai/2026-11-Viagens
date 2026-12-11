@@ -1,0 +1,14 @@
+meta {
+  name: Listar carros disponíveis
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/carros/disponiveis?inicio=2026-12-20T08:00:00-03:00&fim=2026-12-20T18:00:00-03:00
+}
+
+assert {
+  res.status: 200
+  res.body.length: 15
+}

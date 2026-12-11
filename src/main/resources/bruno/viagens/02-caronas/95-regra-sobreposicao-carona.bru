@@ -1,0 +1,21 @@
+meta {
+  name: Regra RN-CR-04 - Carona em viagens sobrepostas
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/viagens/{{viagem3TesteId}}/caronas
+  body: json
+}
+
+body:json {
+  {
+    "idFuncionario": {{passageiroTesteId}}
+  }
+}
+
+assert {
+  res.status: 409
+  res.body.codigo: RN-CR-04
+}

@@ -1,0 +1,23 @@
+meta {
+  name: CRUD - Atualizar unidade
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{baseUrl}}/unidades/{{unidadeTesteId}}
+  body: json
+}
+
+body:json {
+  {
+    "cidade": " Unidade Bruno Atualizada ",
+    "uf": "sc"
+  }
+}
+
+assert {
+  res.status: 200
+  res.body.cidade: Unidade Bruno Atualizada
+  res.body.uf: SC
+}

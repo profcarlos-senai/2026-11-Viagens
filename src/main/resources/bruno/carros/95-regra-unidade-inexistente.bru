@@ -1,0 +1,26 @@
+meta {
+  name: Regra RN-CA-04 - Unidade inexistente
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/carros
+  body: json
+}
+
+body:json {
+  {
+    "placa": "SEM9999",
+    "fabricante": "Bruno",
+    "modelo": "Inválido",
+    "ano": 2028,
+    "combustivel": "flex",
+    "idUnidade": 999999
+  }
+}
+
+assert {
+  res.status: 422
+  res.body.codigo: RN-CA-04
+}
