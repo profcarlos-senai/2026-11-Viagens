@@ -24,7 +24,7 @@ public class CarroController {
 
     @PostMapping public ResponseEntity<CarroResponse> criar(@Valid @RequestBody CarroRequest request) {
         var criado=service.criar(request);
-        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criado.id()).toUri();
+        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criado.getId()).toUri();
         return ResponseEntity.created(location).body(criado);
     }
     @GetMapping public Page<CarroResponse> listar(@RequestParam(required=false) Integer idUnidade,

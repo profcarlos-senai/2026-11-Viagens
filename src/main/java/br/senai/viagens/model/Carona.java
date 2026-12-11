@@ -17,4 +17,5 @@ public class Carona {
     public Integer getId() { return id; }
     public Integer getIdViagem() { return idViagem; }
     public Integer getIdFuncionario() { return idFuncionario; }
+    public void associarAViagem(Integer idViagem) { this.idViagem=idViagem; }
 }

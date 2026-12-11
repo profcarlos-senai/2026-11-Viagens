@@ -3,6 +3,7 @@ package br.senai.viagens.service;
 import br.senai.viagens.dto.*;
 import br.senai.viagens.model.*;
 import br.senai.viagens.repository.*;
+import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,19 +23,22 @@ public class ViagemService {
     private final CaronaRepository caronas;
     private final EtapaRepository etapas;
     private final UnidadeRepository unidades;
+    private final ModelMapper modelMapper;
 
     public ViagemService(ViagemRepository viagens, FuncionarioRepository funcionarios, CarroRepository carros,
-                         CaronaRepository caronas, EtapaRepository etapas, UnidadeRepository unidades) {
+                         CaronaRepository caronas, EtapaRepository etapas, UnidadeRepository unidades,
+                         ModelMapper modelMapper) {
         this.viagens=viagens; this.funcionarios=funcionarios; this.carros=carros;
         this.caronas=caronas; this.etapas=etapas; this.unidades=unidades;
+        this.modelMapper=modelMapper;
     }
 
     public ViagemResponse criar(ViagemRequest request) {
         validarIntervalo(request.dataInicio(),request.dataRetorno());
         validarReferencias(request.idMotorista(),request.idCarro());
         validarAgenda(null,request.idMotorista(),request.idCarro(),request.dataInicio(),request.dataRetorno());
-        Viagem viagem=new Viagem(request.motivo().trim(),request.local().trim(),request.dataInicio(),request.dataRetorno(),
-                request.cidadeDestino().trim(),normalizarUf(request.ufDestino()),request.idMotorista(),request.idCarro());
+        Viagem viagem=modelMapper.map(request,Viagem.class);
+        normalizar(viagem);
         try { return resposta(viagens.saveAndFlush(viagem)); }
         catch (DataIntegrityViolationException e) { throw conflito("Conflito ao reservar o carro ou motorista."); }
     }
@@ -42,7 +46,7 @@ public class ViagemService {
     @Transactional(readOnly=true)
     public Page<ViagemResponse> listar(Integer idMotorista,Integer idCarro,Integer idUnidade,
                                        OffsetDateTime de,OffsetDateTime ate,Pageable pageable) {
-        if(idUnidade!=null && !unidades.existsById(idUnidade)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"A unidade informada não existe.");
+        if(idUnidade!=null && !unidades.existsById(idUnidade)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,"A unidade informada não existe.");
         if(de!=null && ate!=null && ate.isBefore(de)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"ate deve ser igual ou posterior a de.");
         return viagens.buscar(idMotorista,idCarro,idUnidade,de,ate,pageable).map(this::resposta);
     }
@@ -56,14 +60,16 @@ public class ViagemService {
         Funcionario f=funcionarios.findById(v.getIdMotorista()).orElseThrow();
         br.senai.viagens.model.Carro c=carros.findById(v.getIdCarro()).orElseThrow();
         var passageiros=caronas.listarDaViagem(id).stream().map(carona -> funcionarios.findById(carona.getIdFuncionario())
-                .map(p -> new CaronaResponse(carona.getId(),p.getId(),p.getNome(),p.getEmail(),p.getFone())).orElseThrow()).toList();
+                .map(p -> resposta(carona, p)).orElseThrow()).toList();
         var paradas=etapas.findByViagemIdOrderByDataChegadaAsc(id).stream()
-                .map(e -> new EtapaResponse(e.getId(),e.getDataChegada(),e.getDataSaida(),e.getMotivo(),e.getLocal(),e.getCidade(),e.getUf())).toList();
-        return new ViagemCompletaResponse(v.getId(),v.getMotivo(),v.getLocal(),v.getDataInicio(),v.getDataRetorno(),
-                new ViagemCompletaResponse.Destino(v.getCidadeDestino(),v.getUfDestino()),
-                new ViagemCompletaResponse.Motorista(f.getId(),f.getNome(),f.getEmail(),f.getFone()),
-                new ViagemCompletaResponse.Carro(c.getId(),c.getPlaca(),c.getFabricante(),c.getModelo(),c.getAno(),c.getCombustivel()),
-                passageiros,paradas);
+                .map(e -> modelMapper.map(e, EtapaResponse.class)).toList();
+        ViagemCompletaResponse response = modelMapper.map(v, ViagemCompletaResponse.class);
+        response.setDestino(new ViagemCompletaResponse.Destino(v.getCidadeDestino(),v.getUfDestino()));
+        response.setMotorista(modelMapper.map(f, ViagemCompletaResponse.Motorista.class));
+        response.setCarro(modelMapper.map(c, ViagemCompletaResponse.Carro.class));
+        response.setCaronas(passageiros);
+        response.setEtapas(paradas);
+        return response;
     }
 
     public ViagemResponse atualizar(Integer id,ViagemRequest request) {
@@ -71,16 +77,16 @@ public class ViagemService {
         validarIntervalo(request.dataInicio(),request.dataRetorno());
         validarReferencias(request.idMotorista(),request.idCarro());
         if(caronas.existsByIdViagemAndIdFuncionario(id,request.idMotorista()))
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"O motorista não pode ser carona da mesma viagem.");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,"O motorista não pode ser carona da mesma viagem.");
         validarAgenda(id,request.idMotorista(),request.idCarro(),request.dataInicio(),request.dataRetorno());
         if(etapas.contarForaDoPeriodo(id,request.dataInicio(),request.dataRetorno())>0)
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"O novo período deixaria uma etapa fora da viagem.");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,"O novo período deixaria uma etapa fora da viagem.");
         for(Carona carona:caronas.findByIdViagem(id)) {
             if(caronas.contarConflitosAgenda(carona.getIdFuncionario(),id,request.dataInicio(),request.dataRetorno())>0)
                 throw conflito("O novo período conflita com a agenda de uma carona.");
         }
-        v.atualizar(request.motivo().trim(),request.local().trim(),request.dataInicio(),request.dataRetorno(),
-                request.cidadeDestino().trim(),normalizarUf(request.ufDestino()),request.idMotorista(),request.idCarro());
+        modelMapper.map(request,v);
+        normalizar(v);
         try { return resposta(viagens.saveAndFlush(v)); }
         catch(DataIntegrityViolationException e) { throw conflito("Conflito ao atualizar a viagem."); }
     }
@@ -96,14 +102,25 @@ public class ViagemService {
             throw conflito("O motorista já está como carona em viagem sobreposta.");
     }
     private void validarIntervalo(OffsetDateTime inicio,OffsetDateTime fim) {
-        if(fim.isBefore(inicio)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"dataRetorno deve ser maior ou igual a dataInicio.");
+        if(fim.isBefore(inicio)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,"dataRetorno deve ser maior ou igual a dataInicio.");
     }
     private void validarReferencias(Integer motorista,Integer carro) {
-        if(!funcionarios.existsById(motorista)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"O motorista informado não existe.");
-        if(!carros.existsById(carro)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"O carro informado não existe.");
+        if(!funcionarios.existsById(motorista)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,"O motorista informado não existe.");
+        if(!carros.existsById(carro)) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,"O carro informado não existe.");
     }
     private Viagem obter(Integer id) { return viagens.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Viagem não encontrada.")); }
     private String normalizarUf(String uf) { return uf.toUpperCase(Locale.ROOT); }
-    private ViagemResponse resposta(Viagem v) { return new ViagemResponse(v.getId(),v.getMotivo(),v.getLocal(),v.getDataInicio(),v.getDataRetorno(),v.getCidadeDestino(),v.getUfDestino(),v.getIdMotorista(),v.getIdCarro()); }
+    private CaronaResponse resposta(Carona carona, Funcionario funcionario) {
+        CaronaResponse response = modelMapper.map(carona, CaronaResponse.class);
+        response.setNome(funcionario.getNome());
+        response.setEmail(funcionario.getEmail());
+        response.setFone(funcionario.getFone());
+        return response;
+    }
+    private void normalizar(Viagem viagem) {
+        viagem.atualizar(viagem.getMotivo().trim(),viagem.getLocal().trim(),viagem.getDataInicio(),viagem.getDataRetorno(),
+                viagem.getCidadeDestino().trim(),normalizarUf(viagem.getUfDestino()),viagem.getIdMotorista(),viagem.getIdCarro());
+    }
+    private ViagemResponse resposta(Viagem v) { return modelMapper.map(v, ViagemResponse.class); }
     private ResponseStatusException conflito(String mensagem) { return new ResponseStatusException(HttpStatus.CONFLICT,mensagem); }
 }

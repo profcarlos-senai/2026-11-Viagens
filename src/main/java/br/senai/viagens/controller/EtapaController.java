@@ -19,7 +19,7 @@ public class EtapaController {
     @PostMapping
     public ResponseEntity<EtapaResponse> criar(@PathVariable Integer idViagem, @Valid @RequestBody EtapaRequest request) {
         EtapaResponse criada=service.criar(idViagem,request);
-        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.id()).toUri();
+        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.getId()).toUri();
         return ResponseEntity.created(location).body(criada);
     }
 

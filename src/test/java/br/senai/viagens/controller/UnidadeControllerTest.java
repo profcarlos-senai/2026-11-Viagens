@@ -113,15 +113,16 @@ public class UnidadeControllerTest {
     @Test
     void deveRetornarUnidade_quandoBuscarPeloIdUm() throws Exception {
         // ARRANGE - arranja (prepara)
-        given(unidadeService.buscarPorId(1)).willReturn(new UnidadeResponse(1, "Curitiba", "PR"));
+        UnidadeResponse resposta = new UnidadeResponse(1, "Quixeramobim", "CE");
+        given(unidadeService.buscarPorId(1)).willReturn(resposta);
 
         // ACT - atua (executa a ação que tô testando)
         mockMvc.perform(get("/unidades/1"))
         // ASSERT - atesta que o resultado é o esperado
                 .andExpect(status().isOk()) // 200
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.cidade").value("Curitiba"))
-                .andExpect(jsonPath("$.uf").value("PR"));
+                .andExpect(jsonPath("$.cidade").value("Quixeramobim"))
+                .andExpect(jsonPath("$.uf").value("CE"));
 
         // essa é uma verificação adicional
         verify(unidadeService).buscarPorId(1);

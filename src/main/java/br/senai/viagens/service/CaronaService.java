@@ -8,6 +8,7 @@ import br.senai.viagens.model.Viagem;
 import br.senai.viagens.repository.CaronaRepository;
 import br.senai.viagens.repository.FuncionarioRepository;
 import br.senai.viagens.repository.ViagemRepository;
+import org.modelmapper.ModelMapper;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,19 +23,22 @@ public class CaronaService {
     private final CaronaRepository caronas;
     private final ViagemRepository viagens;
     private final FuncionarioRepository funcionarios;
+    private final ModelMapper modelMapper;
 
-    public CaronaService(CaronaRepository caronas, ViagemRepository viagens, FuncionarioRepository funcionarios) {
+    public CaronaService(CaronaRepository caronas, ViagemRepository viagens, FuncionarioRepository funcionarios,
+                         ModelMapper modelMapper) {
         this.caronas=caronas;
         this.viagens=viagens;
         this.funcionarios=funcionarios;
+        this.modelMapper=modelMapper;
     }
 
     public CaronaResponse adicionar(Integer idViagem, CaronaRequest request) {
         Viagem viagem = obterViagem(idViagem);
         Funcionario funcionario = funcionarios.findById(request.idFuncionario()).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "O funcionário informado não existe."));
+                new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "O funcionário informado não existe."));
         if (viagem.getIdMotorista().equals(funcionario.getId()))
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "O motorista não pode ser carona da própria viagem.");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "O motorista não pode ser carona da própria viagem.");
         if (caronas.existsByIdViagemAndIdFuncionario(idViagem, funcionario.getId()))
             throw conflito("RN-CR-02", "Este funcionário já está cadastrado como carona nesta viagem.");
         if (caronas.contarConflitosComCaronas(funcionario.getId(), idViagem, viagem.getDataInicio(), viagem.getDataRetorno()) > 0)
@@ -42,7 +46,9 @@ public class CaronaService {
         if (caronas.contarConflitosComMotorista(funcionario.getId(), idViagem, viagem.getDataInicio(), viagem.getDataRetorno()) > 0)
             throw conflito("RN-CR-05", "O funcionário já dirige outra viagem de período sobreposto.");
         try {
-            Carona salva = caronas.saveAndFlush(new Carona(idViagem, funcionario.getId()));
+            Carona carona = modelMapper.map(request, Carona.class);
+            carona.associarAViagem(idViagem);
+            Carona salva = caronas.saveAndFlush(carona);
             return resposta(salva, funcionario);
         } catch (DataIntegrityViolationException e) {
             throw conflito("RN-EX-03", "Não foi possível adicionar a carona por conflito de integridade.");
@@ -68,7 +74,11 @@ public class CaronaService {
         return viagens.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Viagem não encontrada."));
     }
     private CaronaResponse resposta(Carona carona, Funcionario funcionario) {
-        return new CaronaResponse(carona.getId(), funcionario.getId(), funcionario.getNome(), funcionario.getEmail(), funcionario.getFone());
+        CaronaResponse response = modelMapper.map(carona, CaronaResponse.class);
+        response.setNome(funcionario.getNome());
+        response.setEmail(funcionario.getEmail());
+        response.setFone(funcionario.getFone());
+        return response;
     }
     private br.senai.viagens.exception.RegraNegocioException conflito(String codigo,String mensagem) { return new br.senai.viagens.exception.RegraNegocioException(HttpStatus.CONFLICT,codigo,mensagem); }
 }

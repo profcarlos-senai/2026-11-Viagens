@@ -31,6 +31,7 @@ public class Etapa {
     }
     public Integer getId() { return id; }
     public Integer getViagemId() { return viagemId; }
+    public void associarAViagem(Integer viagemId) { this.viagemId=viagemId; }
     public OffsetDateTime getDataChegada() { return dataChegada; }
     public OffsetDateTime getDataSaida() { return dataSaida; }
     public String getMotivo() { return motivo; }

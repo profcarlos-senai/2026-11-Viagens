@@ -20,7 +20,7 @@ public class CaronaController {
     @PostMapping
     public ResponseEntity<CaronaResponse> adicionar(@PathVariable Integer idViagem, @Valid @RequestBody CaronaRequest request) {
         CaronaResponse criada=service.adicionar(idViagem, request);
-        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.id()).toUri();
+        URI location=ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(criada.getId()).toUri();
         return ResponseEntity.created(location).body(criada);
     }
 
